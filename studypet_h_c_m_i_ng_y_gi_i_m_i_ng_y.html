@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPet – Học mỗi ngày – Giỏi mỗi ngày!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'ui-rounded', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            skyPastel: '#E0F2FE',
+            skyAccent: '#7DD3FC',
+            lavenderPastel: '#EDE9FE',
+            lavenderAccent: '#C4B5FD',
+            creamPastel: '#FEF3C7',
+            creamAccent: '#FDE68A',
+            pinkPastel: '#FCE7F3',
+            pinkAccent: '#F9A8D4',
+            mintPastel: '#DCFCE7',
+            mintAccent: '#86EFAC',
+          },
+          boxShadow: {
+            cute: '0 8px 24px -4px rgba(125, 115, 190, 0.14), 0 2px 6px -1px rgba(125, 115, 190, 0.08)',
+            cuteLg: '0 14px 36px -6px rgba(125, 115, 190, 0.2), 0 4px 12px -2px rgba(125, 115, 190, 0.1)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #F0F9FF 0%, #F5F3FF 45%, #FFFBEB 78%, #FDF2F8 100%);
+      background-attachment: fixed;
+      color: #334155;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.5); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A78BFA; }
+
+    /* Pet Animations */
+    @keyframes petBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    @keyframes petVictory {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-12px) rotate(-6deg) scale(1.08); }
+      50% { transform: translateY(-4px) rotate(0deg) scale(1.05); }
+      75% { transform: translateY(-12px) rotate(6deg) scale(1.08); }
+    }
+    @keyframes petSad {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-4deg) translateY(2px); }
+      75% { transform: rotate(4deg) translateY(2px); }
+    }
+    @keyframes petSurprised {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.16) translateY(-6px); }
+      60% { transform: scale(0.95); }
+      100% { transform: scale(1.04); }
+    }
+    @keyframes petCheer {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      20% { transform: scale(1.08) rotate(-5deg); }
+      40% { transform: scale(1.08) rotate(5deg); }
+      60% { transform: scale(1.1) rotate(-4deg); }
+      80% { transform: scale(1.05) rotate(4deg); }
+    }
+    .anim-happy { animation: petBounce 2.2s ease-in-out infinite; }
+    .anim-victory { animation: petVictory 0.85s ease-in-out infinite; }
+    .anim-sad { animation: petSad 2.2s ease-in-out infinite; }
+    .anim-surprised { animation: petSurprised 0.6s ease-out; }
+    .anim-cheering { animation: petCheer 1.2s ease-in-out infinite; }
+
+    /* Flashcard 3D Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Soft Card & Button hover */
+    .btn-cute {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-cute:hover { transform: translateY(-2px) scale(1.01); }
+    .btn-cute:active { transform: translateY(1px) scale(0.98); }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Toast */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim { animation: slideUpFade 0.28s ease-out; }
+
+    /* Modal Fade */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-slate-800">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="flex min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 bg-white/80 backdrop-blur-xl border-r border-purple-100/80 p-4 sticky top-0 h-screen z-30 shadow-cute">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 py-2 mb-5 cursor-pointer" onclick="navigate('dashboard')">
+        <div id="sidebar-brand-pet" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-skyPastel via-lavenderPastel to-pinkPastel flex items-center justify-center shadow-sm overflow-hidden"></div>
+        <div>
+          <div class="text-xl font-black tracking-tight bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">StudyPet</div>
+          <div class="text-[11px] font-bold text-slate-400 leading-tight">Học mỗi ngày – Giỏi mỗi ngày!</div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav id="desktop-nav" class="flex-1 space-y-1.5 overflow-y-auto pr-1"></nav>
+
+      <!-- Bottom Quick Actions -->
+      <div class="mt-4 pt-4 border-t border-purple-100 space-y-2">
+        <button onclick="openAuthModal()" class="btn-cute w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 hover:from-sky-100 hover:to-indigo-100 border border-sky-200/70 text-sky-700 font-bold text-sm">
+          <span>🔐</span>
+          <span id="sidebar-auth-label" class="truncate">Đăng nhập / Đổi tài khoản</span>
+        </button>
+        <button id="sidebar-admin-btn" onclick="navigate('admin')" class="hidden btn-cute w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200/80 text-purple-700 font-bold text-sm">
+          <span class="flex items-center gap-2"><span>🛡️</span><span>Quản trị viên</span></span>
+          <span id="sidebar-pending-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-purple-100/80 px-4 md:px-6 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <!-- Left: Mobile Logo + Greeting -->
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="navigate('profile')" class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-creamPastel to-pinkPastel border-2 border-white shadow-cute flex items-center justify-center shrink-0 hover:scale-105 transition">
+              <div id="header-pet-avatar" class="w-11 h-11"></div>
+              <span id="header-level-badge" class="absolute -bottom-1 -right-1 text-[10px] font-black px-1.5 py-0.5 rounded-full bg-purple-500 text-white border-2 border-white shadow">Lv1</span>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm md:text-base font-black text-slate-800 truncate" id="header-greeting">Chào bạn!</span>
+                <span class="hidden sm:inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-lavenderPastel text-purple-700" id="header-pet-name">Bé Mèo</span>
+              </div>
+              <!-- XP Bar -->
+              <div class="flex items-center gap-2 mt-1">
+                <div class="w-24 sm:w-36 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-purple-100">
+                  <div id="header-xp-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-400 to-pink-400 transition-all duration-500" style="width: 20%"></div>
+                </div>
+                <span class="text-[11px] font-extrabold text-purple-600" id="header-xp-text">0 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Coins, Streak, Mobile Menu -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 shadow-sm">
+              <span class="text-sm">🪙</span>
+              <span id="header-coins" class="text-sm font-black text-amber-600">120</span>
+            </div>
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200/80 shadow-sm">
+              <span class="text-sm">🔥</span>
+              <span id="header-streak" class="text-sm font-black text-orange-500">1</span>
+              <span class="hidden sm:inline text-xs font-bold text-orange-400">ngày</span>
+            </div>
+            <button onclick="openAuthModal()" class="lg:hidden btn-cute w-9 h-9 rounded-full bg-skyPastel text-sky-700 flex items-center justify-center font-bold border border-sky-200" title="Tài khoản">
+              👤
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Main View -->
+      <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 py-5 pb-28 lg:pb-10"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/92 backdrop-blur-xl border-t border-purple-100 shadow-[0_-6px_24px_rgba(125,115,190,0.12)] px-2 py-1.5 flex items-center justify-around"></nav>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
+
+  <script>
+    /*************************************************************************
+     * STUDYPET – DATA, PET SVGs, QUESTION BANK & COMPLETE INTERACTIVE APP
+     * Persists all state in localStorage under key 'studypet_state_v1'
+     *************************************************************************/
+
+    const STORAGE_KEY = 'studypet_state_v1';
+    const ADMIN_EMAIL = 'phattran300707@gmail.com';
+
+    // -------------------- LEVEL SYSTEM --------------------
+    const LEVELS = [
+      { level: 1, title: 'Tân binh', minXP: 0 },
+      { level: 2, title: 'Học viên', minXP: 100 },
+      { level: 3, title: 'Chăm chỉ', minXP: 250 },
+      { level: 4, title: 'Thông thái', minXP: 500 },
+      { level: 5, title: 'Cao thủ', minXP: 900 },
+      { level: 6, title: 'Bậc thầy', minXP: 1400 },
+      { level: 7, title: 'Học giả', minXP: 2100 },
+    ];
+
+    function getLevelInfo(xp) {
+      let current = LEVELS[0];
+      let next = LEVELS[1];
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (xp >= LEVELS[i].minXP) {
+          current = LEVELS[i];
+          next = LEVELS[i + 1] || { level: 7, title: 'Học giả Tối thượng', minXP: xp + 500 };
+        }
+      }
+      const range = Math.max(1, next.minXP - current.minXP);
+      const pct = Math.min(100, Math.round(((xp - current.minXP) / range) * 100));
+      return { ...current, nextXP: next.minXP, pct };
+    }
+
+    // -------------------- 16 CUTE KAWAII PET DEFINITIONS --------------------
+    const PETS = [
+      { id: 'cat_white', name: 'Mèo trắng', cost: 0, bg: '#E0F2FE', body: '#FFFFFF', ear: '#F9A8D4', accent: '#E2E8F0', type: 'cat', desc: 'Hiền lành, thích nghe giảng Triết học.' },
+      { id: 'corgi', name: 'Chó Corgi', cost: 0, bg: '#FEF3C7', body: '#FDBA74', ear: '#EA580C', accent: '#FFF7ED', type: 'dog', desc: 'Năng động, luôn cổ vũ bạn mỗi ngày!' },
+      { id: 'rabbit_white', name: 'Thỏ trắng', cost: 0, bg: '#FCE7F3', body: '#FFFFFF', ear: '#FBCFE8', accent: '#F1F5F9', type: 'rabbit', desc: 'Thông minh, nhớ định nghĩa cực nhanh.' },
+      { id: 'duck_yellow', name: 'Vịt vàng', cost: 0, bg: '#FEF9C3', body: '#FDE047', ear: '#F59E0B', accent: '#FB923C', type: 'duck', desc: 'Đáng yêu, chuyên gia luyện đề tốc độ.' },
+      { id: 'cat_orange', name: 'Mèo cam', cost: 80, bg: '#FFEDD5', body: '#FB923C', ear: '#FDBA74', accent: '#FFF7ED', type: 'cat', desc: 'Tinh nghịch và rất thích ăn xu.' },
+      { id: 'cat_tabby', name: 'Mèo mướp', cost: 100, bg: '#EDE9FE', body: '#CBD5E1', ear: '#94A3B8', accent: '#64748B', type: 'cat_tabby', desc: 'Điềm tĩnh, suy luận pháp lý siêu đỉnh.' },
+      { id: 'shiba', name: 'Chó Shiba', cost: 120, bg: '#FEF3C7', body: '#F59E0B', ear: '#D97706', accent: '#FFFBEB', type: 'shiba', desc: 'Trung thành, giữ streak không bao giờ nghỉ!' },
+      { id: 'rabbit_pink', name: 'Thỏ hồng', cost: 100, bg: '#FCE7F3', body: '#FBCFE8', ear: '#F472B6', accent: '#FDF2F8', type: 'rabbit', desc: 'Ngọt ngào, tạo động lực học mọi lúc.' },
+      { id: 'panda', name: 'Gấu trúc', cost: 150, bg: '#DCFCE7', body: '#FFFFFF', ear: '#1E293B', accent: '#1E293B', type: 'panda', desc: 'Bậc thầy cân bằng học và nghỉ ngơi.' },
+      { id: 'bear_brown', name: 'Gấu nâu', cost: 120, bg: '#FEF3C7', body: '#B45309', ear: '#78350F', accent: '#FDE68A', type: 'bear', desc: 'Ấm áp, chỗ dựa vững chắc mùa thi.' },
+      { id: 'fox', name: 'Cáo nhỏ', cost: 160, bg: '#FFEDD5', body: '#EA580C', ear: '#9A3412', accent: '#FFFFFF', type: 'fox', desc: 'Nhanh nhẹn, giải nhanh câu hỏi vận dụng.' },
+      { id: 'penguin', name: 'Chim cánh cụt', cost: 140, bg: '#E0F2FE', body: '#334155', ear: '#0F172A', accent: '#FFFFFF', type: 'penguin', desc: 'Lịch lãm, giữ đầu lạnh trong phòng thi.' },
+      { id: 'capybara', name: 'Capybara', cost: 200, bg: '#DCFCE7', body: '#C28A5B', ear: '#8A5A36', accent: '#E5B991', type: 'capybara', desc: 'Siêu chill, không bao giờ hoảng loạn!' },
+      { id: 'dino', name: 'Khủng long con', cost: 180, bg: '#DCFCE7', body: '#4ADE80', ear: '#16A34A', accent: '#FEF08A', type: 'dino', desc: 'Chinh phục mọi chương khó nhất.' },
+      { id: 'frog', name: 'Ếch xanh', cost: 130, bg: '#DCFCE7', body: '#86EFAC', ear: '#22C55E', accent: '#BBF7D0', type: 'frog', desc: 'Nhảy vọt điểm số trong kỳ thi.' },
+      { id: 'hamster', name: 'Hamster', cost: 150, bg: '#FEF3C7', body: '#FCD34D', ear: '#F59E0B', accent: '#FFFBEB', type: 'hamster', desc: 'Tích lũy kiến thức như tích hạt dẻ.' },
+    ];
+
+    /**
+     * Generates a unified cute kawaii SVG avatar for any of the 16 pets
+     * with dynamic mood expressions: happy, sad, surprised, victory, cheering
+     */
+    function renderPetSVG(petId, mood = 'happy', sizeClass = 'w-full h-full') {
+      const pet = PETS.find(p => p.id === petId) || PETS[0];
+      const animClass =
+        mood === 'victory' ? 'anim-victory' :
+        mood === 'sad' ? 'anim-sad' :
+        mood === 'surprised' ? 'anim-surprised' :
+        mood === 'cheering' ? 'anim-cheering' : 'anim-happy';
+
+      // Eyes & Mouth by mood
+      let eyes = '';
+      let mouth = '';
+      let extras = '';
+      const eyeColor = '#1E293B';
+
+      if (mood === 'victory') {
+        eyes = `
+          <path d="M35 48 Q40 41 45 48" stroke="${eyeColor}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M55 48 Q60 41 65 48" stroke="${eyeColor}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M43 58 Q50 67 57 58 Z" fill="#F43F5E"/>`;
+        extras = `
+          <path d="M18 28 L20 33 L25 35 L20 37 L18 42 L16 37 L11 35 L16 33 Z" fill="#FACC15"/>
+          <path d="M82 24 L84 28 L88 30 L84 32 L82 36 L80 32 L76 30 L80 28 Z" fill="#F472B6"/>
+        `;
+      } else if (mood === 'sad') {
+        eyes = `
+          <circle cx="40" cy="48" r="4" fill="${eyeColor}"/>
+          <circle cx="60" cy="48" r="4" fill="${eyeColor}"/>
+          <path d="M34 41 Q40 44 44 42" stroke="${eyeColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M66 41 Q60 44 56 42" stroke="${eyeColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M37 53 Q35 58 37 60 Q39 58 37 53 Z" fill="#38BDF8"/>
+        `;
+        mouth = `<path d="M44 63 Q50 58 56 63" stroke="${eyeColor}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      } else if (mood === 'surprised') {
+        eyes = `
+          <circle cx="40" cy="47" r="5.5" fill="${eyeColor}"/>
+          <circle cx="41.5" cy="45" r="2" fill="#FFFFFF"/>
+          <circle cx="60" cy="47" r="5.5" fill="${eyeColor}"/>
+          <circle cx="61.5" cy="45" r="2" fill="#FFFFFF"/>
+        `;
+        mouth = `<ellipse cx="50" cy="60" rx="4.5" ry="5.5" fill="#F43F5E"/>`;
+        extras = `<text x="76" y="34" font-size="16" font-weight="900" fill="#F59E0B">!</text>`;
+      } else if (mood === 'cheering') {
+        eyes = `
+          <circle cx="40" cy="47" r="4.5" fill="${eyeColor}"/>
+          <circle cx="41.5" cy="45.2" r="1.8" fill="#FFFFFF"/>
+          <circle cx="60" cy="47" r="4.5" fill="${eyeColor}"/>
+          <circle cx="61.5" cy="45.2" r="1.8" fill="#FFFFFF"/>
+        `;
+        mouth = `<path d="M43 58 Q50 66 57 58" stroke="${eyeColor}" stroke-width="2.8" fill="#FB7185" stroke-linecap="round"/>`;
+        extras = `<path d="M77 28 C77 24 83 24 83 28 C83 24 89 24 89 28 C89 33 83 37 83 37 C83 37 77 33 77 28 Z" fill="#F472B6"/>`;
+      } else {
+        // happy default
+        eyes = `
+          <circle cx="40" cy="47" r="4.3" fill="${eyeColor}"/>
+          <circle cx="41.5" cy="45.2" r="1.7" fill="#FFFFFF"/>
+          <circle cx="60" cy="47" r="4.3" fill="${eyeColor}"/>
+          <circle cx="61.5" cy="45.2" r="1.7" fill="#FFFFFF"/>
+        `;
+        mouth = `<path d="M45 57 Q50 62 55 57" stroke="${eyeColor}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      }
+
+      // Ears / Species Silhouette
+      let ears = '';
+      let faceExtras = '';
+      let headColor = pet.body;
+
+      if (pet.type === 'cat' || pet.type === 'cat_tabby') {
+        ears = `
+          <polygon points="24,38 22,16 42,27" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="76,38 78,16 58,27" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="27,34 26,22 38,29" fill="${pet.ear}"/>
+          <polygon points="73,34 74,22 62,29" fill="${pet.ear}"/>
+        `;
+        if (pet.type === 'cat_tabby') {
+          faceExtras = `
+            <path d="M44 26 L44 33 M50 25 L50 34 M56 26 L56 33" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        }
+        faceExtras += `
+          <path d="M22 52 L32 51 M22 57 L32 55" stroke="${eyeColor}" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M78 52 L68 51 M78 57 L68 55" stroke="${eyeColor}" stroke-width="1.6" stroke-linecap="round"/>
+        `;
+      } else if (pet.type === 'rabbit') {
+        ears = `
+          <ellipse cx="37" cy="22" rx="8" ry="18" transform="rotate(-10 37 22)" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5"/>
+          <ellipse cx="63" cy="22" rx="8" ry="18" transform="rotate(10 63 22)" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5"/>
+          <ellipse cx="37" cy="22" rx="4" ry="11" transform="rotate(-10 37 22)" fill="${pet.ear}"/>
+          <ellipse cx="63" cy="22" rx="4" ry="11" transform="rotate(10 63 22)" fill="${pet.ear}"/>
+        `;
+      } else if (pet.type === 'dog' || pet.type === 'shiba' || pet.type === 'fox') {
+        ears = `
+          <polygon points="22,40 18,17 41,28" fill="${pet.ear}" stroke="${eyeColor}" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="78,40 82,17 59,28" fill="${pet.ear}" stroke="${eyeColor}" stroke-width="2.5" stroke-linejoin="round"/>
+        `;
+        faceExtras = `
+          <ellipse cx="50" cy="59" rx="18" ry="13" fill="${pet.accent}"/>
+          <circle cx="50" cy="53" r="3.2" fill="${eyeColor}"/>
+        `;
+      } else if (pet.type === 'bear' || pet.type === 'panda' || pet.type === 'hamster' || pet.type === 'capybara') {
+        ears = `
+          <circle cx="28" cy="29" r="9.5" fill="${pet.ear}" stroke="${eyeColor}" stroke-width="2.5"/>
+          <circle cx="72" cy="29" r="9.5" fill="${pet.ear}" stroke="${eyeColor}" stroke-width="2.5"/>
+        `;
+        if (pet.type === 'panda') {
+          faceExtras = `
+            <ellipse cx="39" cy="47" rx="8" ry="7" fill="#1E293B" transform="rotate(-15 39 47)"/>
+            <ellipse cx="61" cy="47" rx="8" ry="7" fill="#1E293B" transform="rotate(15 61 47)"/>
+          `;
+          // Make eyes white-highlighted on panda
+          eyes = mood === 'victory'
+            ? `<path d="M35 48 Q40 41 45 48" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M55 48 Q60 41 65 48" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>`
+            : `<circle cx="40" cy="47" r="3.3" fill="#FFFFFF"/><circle cx="60" cy="47" r="3.3" fill="#FFFFFF"/>`;
+        } else if (pet.type === 'capybara') {
+          faceExtras = `
+            <ellipse cx="50" cy="56" rx="14" ry="10" fill="${pet.accent}"/>
+            <circle cx="50" cy="25" r="5" fill="#FB923C" stroke="${eyeColor}" stroke-width="1.5"/>
+            <path d="M50 20 Q53 16 55 18" stroke="#16A34A" stroke-width="2" fill="none"/>
+          `;
+        } else if (pet.type === 'hamster') {
+          faceExtras = `
+            <circle cx="30" cy="55" r="8" fill="#FECDD3" opacity="0.8"/>
+            <circle cx="70" cy="55" r="8" fill="#FECDD3" opacity="0.8"/>
+          `;
+        }
+      } else if (pet.type === 'duck') {
+        ears = `<path d="M47 22 Q50 13 53 22" stroke="${eyeColor}" stroke-width="2.5" fill="${pet.body}" stroke-linecap="round"/>`;
+        mouth = `<ellipse cx="50" cy="57" rx="9" ry="5" fill="#F97316" stroke="${eyeColor}" stroke-width="2"/>`;
+      } else if (pet.type === 'penguin') {
+        faceExtras = `<ellipse cx="50" cy="55" rx="21" ry="17" fill="#FFFFFF"/>`;
+        mouth = `<polygon points="44,54 56,54 50,62" fill="#F59E0B" stroke="${eyeColor}" stroke-width="1.8"/>`;
+      } else if (pet.type === 'dino') {
+        ears = `
+          <polygon points="44,24 50,14 56,24" fill="${pet.accent}" stroke="${eyeColor}" stroke-width="2"/>
+          <polygon points="28,33 30,22 39,28" fill="${pet.accent}" stroke="${eyeColor}" stroke-width="2"/>
+          <polygon points="72,33 70,22 61,28" fill="${pet.accent}" stroke="${eyeColor}" stroke-width="2"/>
+        `;
+      } else if (pet.type === 'frog') {
+        ears = `
+          <circle cx="34" cy="29" r="10" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5"/>
+          <circle cx="66" cy="29" r="10" fill="${pet.body}" stroke="${eyeColor}" stroke-width="2.5"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} ${animClass}" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="${pet.bg}"/>
+          ${ears}
+          <ellipse cx="50" cy="52" rx="30" ry="27" fill="${headColor}" stroke="${eyeColor}" stroke-width="2.6"/>
+          ${faceExtras}
+          <circle cx="31" cy="55" r="5" fill="#F9A8D4" opacity="0.65"/>
+          <circle cx="69" cy="55" r="5" fill="#F9A8D4" opacity="0.65"/>
+          ${eyes}
+          ${mouth}
+          ${extras}
+        </svg>
+      `;
+    }
+
+    // -------------------- SUBJECTS & EXACT CHAPTER LISTS --------------------
+    const SUBJECTS = [
+      {
+        id: 'pldc',
+        name: 'Pháp luật đại cương',
+        shortName: 'Pháp luật ĐC',
+        icon: '⚖️',
+        colorFrom: 'from-sky-400',
+        colorTo: 'to-blue-500',
+        bgSoft: 'bg-skyPastel',
+        borderSoft: 'border-sky-200',
+        textAccent: 'text-sky-700',
+        badge: '10 chương',
+        desc: 'Nhà nước, pháp luật, quy phạm pháp luật, trách nhiệm pháp lý và quyền con người.',
+        chapters: [
+          'Những vấn đề chung về Nhà nước và pháp luật',
+          'Nguồn gốc, bản chất, đặc điểm và chức năng của Nhà nước',
+          'Bộ máy Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam',
+          'Nguồn gốc, bản chất và đặc trưng của pháp luật',
+          'Quy phạm pháp luật và quan hệ pháp luật',
+          'Thực hiện pháp luật và vi phạm pháp luật',
+          'Trách nhiệm pháp lý',
+          'Các ngành luật cơ bản trong hệ thống pháp luật Việt Nam',
+          'Pháp luật về phòng, chống tham nhũng',
+          'Quyền con người',
+        ],
+      },
+      {
+        id: 'triet',
+        name: 'Triết học Mác – Lênin',
+        shortName: 'Triết học ML',
+        icon: '🧠',
+        colorFrom: 'from-purple-400',
+        colorTo: 'to-indigo-500',
+        bgSoft: 'bg-lavenderPastel',
+        borderSoft: 'border-purple-200',
+        textAccent: 'text-purple-700',
+        badge: '16 chương',
+        desc: 'Chủ nghĩa duy vật biện chứng, phép biện chứng duy vật và chủ nghĩa duy vật lịch sử.',
+        chapters: [
+          'Khái luận về triết học',
+          'Sự ra đời và phát triển của triết học Mác – Lênin',
+          'Vấn đề cơ bản của triết học',
+          'Chủ nghĩa duy vật và chủ nghĩa duy tâm',
+          'Vật chất và ý thức',
+          'Hai nguyên lý cơ bản của phép biện chứng duy vật',
+          'Ba quy luật cơ bản của phép biện chứng duy vật',
+          'Các cặp phạm trù cơ bản',
+          'Lý luận nhận thức',
+          'Chủ nghĩa duy vật lịch sử',
+          'Sản xuất vật chất và phương thức sản xuất',
+          'Lực lượng sản xuất và quan hệ sản xuất',
+          'Cơ sở hạ tầng và kiến trúc thượng tầng',
+          'Hình thái kinh tế - xã hội',
+          'Giai cấp và đấu tranh giai cấp',
+          'Nhà nước và cách mạng xã hội',
+        ],
+      },
+      {
+        id: 'ktct',
+        name: 'Kinh tế chính trị Mác – Lênin',
+        shortName: 'KTCT ML',
+        icon: '📊',
+        colorFrom: 'from-pink-400',
+        colorTo: 'to-rose-500',
+        bgSoft: 'bg-pinkPastel',
+        borderSoft: 'border-pink-200',
+        textAccent: 'text-pink-700',
+        badge: '6 chương',
+        desc: 'Hàng hóa, giá trị thặng dư, cạnh tranh, độc quyền và hội nhập kinh tế quốc tế.',
+        chapters: [
+          'Đối tượng, phương pháp nghiên cứu và chức năng của Kinh tế chính trị Mác – Lênin',
+          'Hàng hóa, thị trường và vai trò của các chủ thể tham gia thị trường',
+          'Giá trị thặng dư trong nền kinh tế thị trường',
+          'Cạnh tranh và độc quyền trong nền kinh tế thị trường',
+          'Kinh tế thị trường định hướng xã hội chủ nghĩa và các quan hệ lợi ích kinh tế ở Việt Nam',
+          'Công nghiệp hóa, hiện đại hóa và hội nhập kinh tế quốc tế của Việt Nam',
+        ],
+      },
+    ];
+
+    // -------------------- BUILT-IN QUESTION BANK --------------------
+    // Includes ALL 6 exact sample questions from the user prompt + additional accurate questions.
+    // All citations clearly avoid fabricated page numbers and mark verification status honestly.
+    const DEFAULT_QUESTIONS = [
+      // ====== MÔN 1: PHÁP LUẬT ĐẠI CƯƠNG ======
+      {
+        id: 'pldc_1',
+        subjectId: 'pldc',
+        chapter: 5,
+        topic: 'Quy phạm pháp luật',
+        question: 'Cấu trúc thông thường của một quy phạm pháp luật bao gồm những bộ phận nào?',
+        options: [
+          'Giả định, quy định, chế tài.',
+          'Chủ thể, khách thể, nội dung.',
+          'Quyền, nghĩa vụ, trách nhiệm.',
+          'Điều kiện, mục đích, hậu quả.',
+        ],
+        answerIndex: 0,
+        explanation: 'Cấu trúc logic truyền thống của quy phạm pháp luật gồm giả định, quy định và chế tài. Giả định nêu hoàn cảnh, điều kiện áp dụng; quy định xác định cách xử sự; chế tài xác định hậu quả pháp lý khi có hành vi vi phạm.',
+        wrongAnalysis: 'B (Chủ thể, khách thể, nội dung) là yếu tố cấu thành quan hệ pháp luật, không phải quy phạm pháp luật. C và D không phải là mô hình cấu trúc 3 bộ phận kinh điển.',
+        example: 'Lưu ý: Trong văn bản pháp luật, ba bộ phận này có thể không được thể hiện đầy đủ trong cùng một điều khoản.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Quy phạm pháp luật (Cần đối chiếu số trang theo giáo trình trường).',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_2',
+        subjectId: 'pldc',
+        chapter: 6,
+        topic: 'Vi phạm pháp luật',
+        question: 'Vi phạm pháp luật là hành vi như thế nào?',
+        options: [
+          'Mọi hành vi trái với đạo đức xã hội.',
+          'Hành vi trái pháp luật, có lỗi, do chủ thể có năng lực trách nhiệm pháp lý thực hiện và xâm hại quan hệ xã hội được pháp luật bảo vệ.',
+          'Mọi hành vi gây thiệt hại về vật chất.',
+          'Mọi hành vi không được xã hội đồng tình.',
+        ],
+        answerIndex: 1,
+        explanation: 'Vi phạm pháp luật phải có hành vi trái pháp luật, có lỗi và được thực hiện bởi chủ thể có năng lực trách nhiệm pháp lý. Không phải mọi hành vi trái đạo đức đều là vi phạm pháp luật.',
+        wrongAnalysis: 'A và D nhầm lẫn giữa quy phạm đạo đức/dư luận xã hội với pháp luật. C thiếu yếu tố trái pháp luật và lỗi (ví dụ: thiên tai gây thiệt hại vật chất).',
+        example: 'Ví dụ: Người đủ tuổi chịu trách nhiệm cố ý vượt đèn đỏ gây tai nạn là vi phạm pháp luật.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Vi phạm pháp luật và trách nhiệm pháp lý (Cần đối chiếu số trang).',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_3',
+        subjectId: 'pldc',
+        chapter: 3,
+        topic: 'Bộ máy Nhà nước',
+        question: 'Theo Hiến pháp Việt Nam, cơ quan quyền lực nhà nước cao nhất của nước CHXHCN Việt Nam là cơ quan nào?',
+        options: ['Chính phủ.', 'Quốc hội.', 'Tòa án nhân dân tối cao.', 'Chủ tịch nước.'],
+        answerIndex: 1,
+        explanation: 'Quốc hội là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất, thực hiện quyền lập hiến, quyền lập pháp, quyết định các vấn đề quan trọng của đất nước.',
+        wrongAnalysis: 'Chính phủ là cơ quan hành chính nhà nước cao nhất (hành pháp). Tòa án là cơ quan xét xử (tư pháp). Chủ tịch nước là người đứng đầu Nhà nước.',
+        example: 'Quốc hội do cử tri cả nước bầu ra theo nhiệm kỳ 5 năm.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Bộ máy Nhà nước CHXHCN Việt Nam.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_4',
+        subjectId: 'pldc',
+        chapter: 4,
+        topic: 'Đặc trưng pháp luật',
+        question: 'Đặc trưng nào giúp phân biệt rõ nhất giữa pháp luật và đạo đức?',
+        options: [
+          'Tính quy phạm phổ biến.',
+          'Tính được bảo đảm thực hiện bằng quyền lực cưỡng chế của Nhà nước.',
+          'Tính hướng thiện.',
+          'Tính lịch sử.',
+        ],
+        answerIndex: 1,
+        explanation: 'Pháp luật do Nhà nước ban hành hoặc thừa nhận và được bảo đảm thực hiện bằng sức mạnh cưỡng chế của Nhà nước, còn đạo đức chủ yếu được duy trì bằng dư luận xã hội và lương tâm.',
+        wrongAnalysis: 'Cả pháp luật và đạo đức đều có tính lịch sử và điều chỉnh hành vi xã hội, nhưng chỉ pháp luật có tính cưỡng chế nhà nước.',
+        example: 'Vi phạm đạo đức có thể bị chê trách, còn vi phạm pháp luật sẽ bị áp dụng chế tài nhà nước.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Đặc trưng của pháp luật.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_5',
+        subjectId: 'pldc',
+        chapter: 2,
+        topic: 'Chức năng Nhà nước',
+        question: 'Nhà nước có hai loại chức năng cơ bản phân theo phạm vi hoạt động là gì?',
+        options: [
+          'Chức năng kinh tế và chức năng văn hóa.',
+          'Chức năng đối nội và chức năng đối ngoại.',
+          'Chức năng lập pháp và chức năng tư pháp.',
+          'Chức năng giáo dục và chức năng y tế.',
+        ],
+        answerIndex: 1,
+        explanation: 'Căn cứ vào phạm vi hoạt động, chức năng của Nhà nước được chia thành chức năng đối nội (quản lý trong nước) và chức năng đối ngoại (quan hệ quốc tế, bảo vệ chủ quyền).',
+        wrongAnalysis: 'A và D là các lĩnh vực cụ thể bên trong chức năng đối nội. C là các quyền trong tổ chức quyền lực nhà nước.',
+        example: 'Đảm bảo an ninh trật tự là đối nội; ký kết điều ước quốc tế là đối ngoại.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Chức năng của Nhà nước.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_6',
+        subjectId: 'pldc',
+        chapter: 7,
+        topic: 'Trách nhiệm pháp lý',
+        question: 'Loại trách nhiệm pháp lý nghiêm khắc nhất trong hệ thống pháp luật Việt Nam là gì?',
+        options: [
+          'Trách nhiệm hành chính.',
+          'Trách nhiệm dân sự.',
+          'Trách nhiệm hình sự.',
+          'Trách nhiệm kỷ luật.',
+        ],
+        answerIndex: 2,
+        explanation: 'Trách nhiệm hình sự chỉ áp dụng đối với người/pháp nhân thương mại thực hiện hành vi phạm tội, với các chế tài nghiêm khắc nhất như tù có thời hạn, chung thân, tử hình.',
+        wrongAnalysis: 'Trách nhiệm hành chính, dân sự và kỷ luật áp dụng cho các vi phạm ít nghiêm trọng hơn tội phạm.',
+        example: 'Chỉ Tòa án mới có quyền tuyên hình phạt hình sự.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Trách nhiệm pháp lý.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_7',
+        subjectId: 'pldc',
+        chapter: 6,
+        topic: 'Thực hiện pháp luật',
+        question: 'Hình thức thực hiện pháp luật nào chỉ do cơ quan nhà nước hoặc người có thẩm quyền tiến hành?',
+        options: [
+          'Tuân thủ pháp luật.',
+          'Thi hành pháp luật.',
+          'Sử dụng pháp luật.',
+          'Áp dụng pháp luật.',
+        ],
+        answerIndex: 3,
+        explanation: 'Áp dụng pháp luật là hoạt động mang tính quyền lực nhà nước, chỉ do cơ quan nhà nước hoặc người có thẩm quyền thực hiện để giải quyết các vụ việc cụ thể.',
+        wrongAnalysis: 'Tuân thủ, thi hành và sử dụng pháp luật là các hình thức mà mọi cá nhân, tổ chức đều có thể tự thực hiện.',
+        example: 'Cảnh sát giao thông ra quyết định xử phạt hành chính là hành vi áp dụng pháp luật.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Thực hiện pháp luật.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_8',
+        subjectId: 'pldc',
+        chapter: 8,
+        topic: 'Hệ thống pháp luật',
+        question: 'Ngành luật nào giữ vị trí chủ đạo, có hiệu lực pháp lý cao nhất trong hệ thống pháp luật Việt Nam?',
+        options: ['Luật Dân sự.', 'Luật Hình sự.', 'Luật Hiến pháp.', 'Luật Lao động.'],
+        answerIndex: 2,
+        explanation: 'Luật Hiến pháp điều chỉnh những quan hệ xã hội cơ bản và quan trọng nhất về chế độ chính trị, quyền con người, tổ chức bộ máy nhà nước; mọi văn bản luật khác không được trái với Hiến pháp.',
+        wrongAnalysis: 'Các ngành luật Dân sự, Hình sự, Lao động đều phải cụ thể hóa và tuân thủ Hiến pháp.',
+        example: 'Hiến pháp 2013 là đạo luật gốc của Việt Nam hiện nay.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Các ngành luật cơ bản.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_9',
+        subjectId: 'pldc',
+        chapter: 9,
+        topic: 'Phòng, chống tham nhũng',
+        question: 'Đặc điểm cốt lõi của hành vi tham nhũng là gì?',
+        options: [
+          'Mọi hành vi trộm cắp tài sản cá nhân.',
+          'Người có chức vụ, quyền hạn lợi dụng chức vụ, quyền hạn đó vì vụ lợi.',
+          'Mọi hành vi đi làm muộn.',
+          'Mọi sai sót do vô ý trong kế toán.',
+        ],
+        answerIndex: 1,
+        explanation: 'Theo Luật Phòng, chống tham nhũng, tham nhũng là hành vi của người có chức vụ, quyền hạn đã lợi dụng chức vụ, quyền hạn đó vì vụ lợi.',
+        wrongAnalysis: 'A là trộm cắp thông thường; C là vi phạm kỷ luật lao động; D là sai sót nghiệp vụ không có yếu tố vụ lợi.',
+        example: 'Hành vi nhận hối lộ của người có thẩm quyền cấp phép là hành vi tham nhũng.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Phòng, chống tham nhũng.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'pldc_10',
+        subjectId: 'pldc',
+        chapter: 10,
+        topic: 'Quyền con người',
+        question: 'Tính chất nào sau đây KHÔNG phải là đặc trưng cơ bản của quyền con người?',
+        options: [
+          'Tính phổ quát.',
+          'Tính không thể tước bỏ tùy tiện.',
+          'Tính chỉ dành riêng cho người giàu.',
+          'Tính phụ thuộc lẫn nhau và không thể tách rời.',
+        ],
+        answerIndex: 2,
+        explanation: 'Quyền con người mang tính phổ quát, vốn có của mọi người từ khi sinh ra, không phân biệt giàu nghèo, giới tính, sắc tộc hay địa vị xã hội.',
+        wrongAnalysis: 'A, B và D đều là những nguyên tắc cốt lõi được quốc tế và Hiến pháp Việt Nam thừa nhận về quyền con người.',
+        example: 'Mọi công dân đều bình đẳng trước pháp luật.',
+        citation: 'Giáo trình Pháp luật đại cương, chủ đề Quyền con người.',
+        difficulty: 'Vận dụng',
+        status: 'Đã xác minh',
+      },
+
+      // ====== MÔN 2: TRIẾT HỌC MÁC – LÊNIN ======
+      {
+        id: 'triet_1',
+        subjectId: 'triet',
+        chapter: 5,
+        topic: 'Vật chất và ý thức',
+        question: 'Theo chủ nghĩa duy vật biện chứng, vật chất tồn tại như thế nào?',
+        options: [
+          'Phụ thuộc hoàn toàn vào ý thức con người.',
+          'Chỉ tồn tại trong suy nghĩ của con người.',
+          'Tồn tại khách quan, độc lập với ý thức con người.',
+          'Được tạo ra bởi cảm giác cá nhân.',
+        ],
+        answerIndex: 2,
+        explanation: 'Theo quan điểm duy vật biện chứng, vật chất là thực tại khách quan, tồn tại độc lập với ý thức và được con người nhận thức thông qua những hình thức phản ánh khác nhau.',
+        wrongAnalysis: 'A, B và D đều là quan điểm của chủ nghĩa duy tâm (chủ quan hoặc khách quan).',
+        example: 'V.I. Lênin định nghĩa: "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan..."',
+        citation: 'Giáo trình Triết học Mác – Lênin, phần Chủ nghĩa duy vật biện chứng, chủ đề Vật chất và ý thức.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_2',
+        subjectId: 'triet',
+        chapter: 7,
+        topic: 'Ba quy luật cơ bản',
+        question: 'Theo phép biện chứng duy vật, nguồn gốc và động lực của sự phát triển là gì?',
+        options: [
+          'Sự tác động của các yếu tố bên ngoài.',
+          'Sự thống nhất và đấu tranh giữa các mặt đối lập.',
+          'Sự đứng im tuyệt đối của sự vật.',
+          'Ý muốn chủ quan của con người.',
+        ],
+        answerIndex: 1,
+        explanation: 'Quy luật thống nhất và đấu tranh giữa các mặt đối lập chỉ ra nguồn gốc, động lực bên trong của sự vận động và phát triển. Các mặt đối lập vừa thống nhất vừa đấu tranh với nhau, tạo nên sự biến đổi của sự vật.',
+        wrongAnalysis: 'A bỏ qua nguyên nhân nội tại; C phủ nhận vận động; D là duy tâm chủ quan.',
+        example: 'Mâu thuẫn giữa kiến thức cũ và yêu cầu mới thúc đẩy sinh viên học tập tiến bộ.',
+        citation: 'Giáo trình Triết học Mác – Lênin, phần Chủ nghĩa duy vật biện chứng, chủ đề Ba quy luật cơ bản của phép biện chứng duy vật.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_3',
+        subjectId: 'triet',
+        chapter: 3,
+        topic: 'Vấn đề cơ bản của triết học',
+        question: 'Vấn đề cơ bản lớn nhất của mọi triết học là mối quan hệ giữa yếu tố nào?',
+        options: [
+          'Con người và thiên nhiên.',
+          'Tư duy và tồn tại (Ý thức và vật chất).',
+          'Cá nhân và tập thể.',
+          'Lý luận và thực tiễn.',
+        ],
+        answerIndex: 1,
+        explanation: 'Theo Ph. Ăngghen, vấn đề cơ bản lớn của mọi triết học, đặc biệt là triết học hiện đại, là vấn đề quan hệ giữa tư duy với tồn tại (hay giữa ý thức với vật chất).',
+        wrongAnalysis: 'A, C, D là những mối quan hệ quan trọng nhưng không phải vấn đề cơ bản phân chia duy vật và duy tâm.',
+        example: 'Giải quyết mặt thứ nhất cho biết vật chất hay ý thức có trước.',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Vấn đề cơ bản của triết học.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_4',
+        subjectId: 'triet',
+        chapter: 6,
+        topic: 'Hai nguyên lý cơ bản',
+        question: 'Hai nguyên lý cơ bản của phép biện chứng duy vật gồm những gì?',
+        options: [
+          'Nguyên lý về mối liên hệ phổ biến và nguyên lý về sự phát triển.',
+          'Nguyên lý vật chất và nguyên lý vận động.',
+          'Nguyên lý nguyên nhân và nguyên lý kết quả.',
+          'Nguyên lý lượng và nguyên lý chất.',
+        ],
+        answerIndex: 0,
+        explanation: 'Phép biện chứng duy vật dựa trên hai nguyên lý cơ bản: nguyên lý về mối liên hệ phổ biến và nguyên lý về sự phát triển.',
+        wrongAnalysis: 'C và D là các cặp phạm trù/quy luật chứ không phải hai nguyên lý.',
+        example: 'Khi đánh giá một sinh viên cần nhìn toàn diện (mối liên hệ) và quá trình tiến bộ (phát triển).',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Hai nguyên lý cơ bản của phép biện chứng duy vật.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_5',
+        subjectId: 'triet',
+        chapter: 7,
+        topic: 'Quy luật lượng - chất',
+        question: 'Quy luật nào chỉ ra CÁCH THỨC (phương thức) chung của sự vận động và phát triển?',
+        options: [
+          'Quy luật mâu thuẫn.',
+          'Quy luật từ những thay đổi về lượng dẫn đến những thay đổi về chất và ngược lại.',
+          'Quy luật phủ định của phủ định.',
+          'Quy luật quan hệ sản xuất.',
+        ],
+        answerIndex: 1,
+        explanation: 'Quy luật lượng – chất chỉ ra cách thức của sự phát triển: tích lũy dần về lượng vượt qua điểm nút sẽ thực hiện bước nhảy làm thay đổi chất.',
+        wrongAnalysis: 'Quy luật mâu thuẫn chỉ ra nguồn gốc/động lực; phủ định của phủ định chỉ ra khuynh hướng phát triển.',
+        example: 'Tích lũy kiến thức từng ngày (lượng) giúp bạn thi đậu thủ khoa (chất).',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Ba quy luật cơ bản của phép biện chứng duy vật.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_6',
+        subjectId: 'triet',
+        chapter: 7,
+        topic: 'Phủ định của phủ định',
+        question: 'Theo quy luật phủ định của phủ định, khuynh hướng phát triển của sự vật diễn ra theo hình thái nào?',
+        options: [
+          'Đường thẳng tắp đi lên.',
+          'Vòng tròn khép kín lặp lại nguyên si.',
+          'Đường xoáy ốc đi lên.',
+          'Đường gấp khúc đi xuống.',
+        ],
+        answerIndex: 2,
+        explanation: 'Sự phát triển diễn ra theo đường xoáy ốc: có tính kế thừa, lặp lại cái cũ nhưng trên cơ sở mới cao hơn.',
+        wrongAnalysis: 'Đường thẳng bỏ qua tính kế thừa/quanh co; vòng tròn phủ nhận sự phát triển mới.',
+        example: 'Hạt thóc -> Cây lúa -> Bông lúa có nhiều hạt thóc mới hơn.',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Quy luật phủ định của phủ định.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_7',
+        subjectId: 'triet',
+        chapter: 9,
+        topic: 'Lý luận nhận thức',
+        question: 'Theo chủ nghĩa duy vật biện chứng, tiêu chuẩn tối cao để kiểm tra chân lý là gì?',
+        options: [
+          'Đa số mọi người đều tin.',
+          'Sách giáo khoa ghi chép.',
+          'Thực tiễn.',
+          'Cảm giác chủ quan.',
+        ],
+        answerIndex: 2,
+        explanation: 'Thực tiễn là cơ sở, động lực, mục đích của nhận thức và là tiêu chuẩn duy nhất khách quan để kiểm tra chân lý.',
+        wrongAnalysis: 'Số đông hay sách vở đều có thể cần được kiểm chứng lại bằng hoạt động thực tiễn.',
+        example: 'Một giả thuyết khoa học chỉ trở thành chân lý khi được thực nghiệm chứng minh.',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Lý luận nhận thức.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_8',
+        subjectId: 'triet',
+        chapter: 12,
+        topic: 'Lực lượng sản xuất & QHSX',
+        question: 'Trong mối quan hệ giữa lực lượng sản xuất (LLSX) và quan hệ sản xuất (QHSX), yếu tố nào giữ vai trò quyết định?',
+        options: [
+          'Quan hệ sản xuất quyết định lực lượng sản xuất.',
+          'Lực lượng sản xuất quyết định quan hệ sản xuất.',
+          'Hai yếu tố tách rời hoàn toàn.',
+          'Ý chí của giai cấp thống trị quyết định cả hai.',
+        ],
+        answerIndex: 1,
+        explanation: 'Lực lượng sản xuất là yếu tố động, thường xuyên phát triển và quyết định sự hình thành, biến đổi của quan hệ sản xuất. Ngược lại, QHSX tác động trở lại LLSX.',
+        wrongAnalysis: 'QHSX có thể thúc đẩy hoặc kìm hãm LLSX nhưng không giữ vai trò quyết định cuối cùng.',
+        example: 'Công nghệ AI (LLSX) phát triển đòi hỏi cách thức quản lý và phân phối (QHSX) phải đổi mới.',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Chủ nghĩa duy vật lịch sử.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_9',
+        subjectId: 'triet',
+        chapter: 13,
+        topic: 'Cơ sở hạ tầng & KTTT',
+        question: 'Trong chủ nghĩa duy vật lịch sử, khái niệm "Cơ sở hạ tầng" dùng để chỉ điều gì?',
+        options: [
+          'Đường sá, cầu cống, điện nước của quốc gia.',
+          'Toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế của một xã hội.',
+          'Nhà cửa và trường học.',
+          'Bộ máy nhà nước và pháp luật.',
+        ],
+        answerIndex: 1,
+        explanation: 'Trong triết học Mác – Lênin, cơ sở hạ tầng là toàn bộ các quan hệ sản xuất hợp thành cơ cấu kinh tế của một hình thái kinh tế - xã hội nhất định.',
+        wrongAnalysis: 'A và C là nghĩa thông thường trong đời sống/xây dựng. D thuộc kiến trúc thượng tầng.',
+        example: 'Cần phân biệt rõ nghĩa triết học của CSHT với nghĩa giao thông đô thị!',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Cơ sở hạ tầng và kiến trúc thượng tầng.',
+        difficulty: 'Vận dụng',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'triet_10',
+        subjectId: 'triet',
+        chapter: 14,
+        topic: 'Hình thái KT-XH',
+        question: 'Quá trình phát triển của các hình thái kinh tế - xã hội theo C. Mác là một quá trình như thế nào?',
+        options: [
+          'Hoàn toàn ngẫu nhiên.',
+          'Lịch sử - tự nhiên (tuân theo các quy luật khách quan).',
+          'Chỉ do các vị vua tài giỏi tạo ra.',
+          'Bất biến không thay đổi.',
+        ],
+        answerIndex: 1,
+        explanation: 'Sự vận động, thay thế nhau của các hình thái KT-XH diễn ra theo quy luật khách quan, không phụ thuộc ý muốn chủ quan, gọi là quá trình lịch sử - tự nhiên.',
+        wrongAnalysis: 'A và C mang tính duy tâm lịch sử; D là quan điểm siêu hình.',
+        example: 'Xã hội loài người phát triển từ thấp đến cao qua các hình thái KT-XH.',
+        citation: 'Giáo trình Triết học Mác – Lênin, chủ đề Hình thái kinh tế - xã hội.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+
+      // ====== MÔN 3: KINH TẾ CHÍNH TRỊ MÁC – LÊNIN ======
+      {
+        id: 'ktct_1',
+        subjectId: 'ktct',
+        chapter: 2,
+        topic: 'Hàng hóa',
+        question: 'Hàng hóa có hai thuộc tính cơ bản nào?',
+        options: [
+          'Giá trị sử dụng và giá trị.',
+          'Giá cả và lợi nhuận.',
+          'Cung và cầu.',
+          'Tiền tệ và tư bản.',
+        ],
+        answerIndex: 0,
+        explanation: 'Hàng hóa có hai thuộc tính là giá trị sử dụng và giá trị. Giá trị sử dụng là công dụng của hàng hóa nhằm thỏa mãn nhu cầu con người. Giá trị hàng hóa là lao động xã hội của người sản xuất hàng hóa kết tinh trong hàng hóa.',
+        wrongAnalysis: 'Giá cả, lợi nhuận, cung cầu là các phạm trù liên quan đến thị trường và giá trị thặng dư, không phải hai thuộc tính nội tại của hàng hóa.',
+        example: 'Chiếc bút có công dụng để viết (giá trị sử dụng) và hao phí lao động để làm ra nó (giá trị).',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 2, chủ đề Hàng hóa.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_2',
+        subjectId: 'ktct',
+        chapter: 3,
+        topic: 'Giá trị thặng dư',
+        question: 'Theo học thuyết giá trị thặng dư của C. Mác, nguồn gốc của giá trị thặng dư là gì?',
+        options: [
+          'Sự tăng giá bán hàng hóa đơn thuần.',
+          'Lao động thặng dư của người lao động làm thuê trong quá trình sản xuất tư bản chủ nghĩa.',
+          'Việc trao đổi hàng hóa ngang giá.',
+          'Việc lưu thông tiền tệ đơn thuần.',
+        ],
+        answerIndex: 1,
+        explanation: 'Trong quá trình sản xuất tư bản chủ nghĩa, người lao động tạo ra giá trị mới lớn hơn giá trị sức lao động của mình. Phần giá trị dôi ra đó là giá trị thặng dư và bị nhà tư bản chiếm hữu.',
+        wrongAnalysis: 'Lưu thông và trao đổi ngang giá không tạo ra giá trị mới. Tăng giá bán chỉ làm phân phối lại giá trị giữa người mua và người bán.',
+        example: 'Nếu giá trị sức lao động trả lương là 4 giờ nhưng công nhân làm 8 giờ, 4 giờ sau tạo ra giá trị thặng dư.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 3, chủ đề Giá trị thặng dư trong nền kinh tế thị trường.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_3',
+        subjectId: 'ktct',
+        chapter: 2,
+        topic: 'Lượng giá trị hàng hóa',
+        question: 'Lượng giá trị của một đơn vị hàng hóa được đo bằng gì?',
+        options: [
+          'Thời gian lao động cá biệt của người làm nhanh nhất.',
+          'Thời gian lao động xã hội cần thiết để sản xuất ra hàng hóa đó.',
+          'Cảm xúc của người mua.',
+          'Trọng lượng của hàng hóa.',
+        ],
+        answerIndex: 1,
+        explanation: 'Lượng giá trị hàng hóa do thời gian lao động xã hội cần thiết quyết định – tức thời gian đòi hỏi để sản xuất ra giá trị sử dụng trong điều kiện bình thường của xã hội.',
+        wrongAnalysis: 'Thời gian cá biệt khác nhau giữa từng xưởng sản xuất nên không làm thước đo chung cho thị trường.',
+        example: 'Khi năng suất lao động xã hội tăng lên, lượng giá trị của 1 đơn vị hàng hóa giảm xuống.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 2.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_4',
+        subjectId: 'ktct',
+        chapter: 2,
+        topic: 'Tính chất hai mặt của lao động',
+        question: 'Ai là người đầu tiên phát hiện ra tính chất hai mặt của lao động sản xuất hàng hóa (lao động cụ thể và lao động trừu tượng)?',
+        options: ['Adam Smith.', 'David Ricardo.', 'C. Mác.', 'V.I. Lênin.'],
+        answerIndex: 2,
+        explanation: 'Chính C. Mác đã phát hiện ra tính chất hai mặt của lao động sản xuất hàng hóa, tạo nền tảng cho lý luận giá trị lao động và học thuyết giá trị thặng dư.',
+        wrongAnalysis: 'Smith và Ricardo có đóng góp lớn nhưng chưa phân biệt rõ lao động cụ thể và lao động trừu tượng.',
+        example: 'Lao động cụ thể tạo ra giá trị sử dụng; lao động trừu tượng tạo ra giá trị.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 2.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_5',
+        subjectId: 'ktct',
+        chapter: 3,
+        topic: 'Tư bản bất biến & khả biến',
+        question: 'Trong công thức cấu tạo tư bản (c + v), bộ phận nào trực tiếp tạo ra giá trị thặng dư (m)?',
+        options: [
+          'Tư bản bất biến (c).',
+          'Tư bản khả biến (v).',
+          'Máy móc nhà xưởng.',
+          'Nguyên nhiên vật liệu.',
+        ],
+        answerIndex: 1,
+        explanation: 'Tư bản khả biến (v) là bộ phận tư bản dùng để mua sức lao động. Trong quá trình sản xuất, sức lao động tạo ra giá trị mới lớn hơn chính nó (v + m).',
+        wrongAnalysis: 'Tư bản bất biến (c) gồm máy móc, nguyên liệu chỉ bảo tồn và chuyển nguyên vẹn giá trị vào sản phẩm mới.',
+        example: 'Vì vậy m được tính tỷ suất dựa trên v: m\' = (m/v) × 100%.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 3.',
+        difficulty: 'Vận dụng',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_6',
+        subjectId: 'ktct',
+        chapter: 3,
+        topic: 'Công thức chung tư bản',
+        question: 'Công thức chung của tư bản phản ánh đúng sự vận động sinh lời là gì?',
+        options: ['H – T – H.', 'T – H – T\' (với T\' = T + ΔT).', 'H – H.', 'T – T.'],
+        answerIndex: 1,
+        explanation: 'Mục đích của tư bản không phải là giá trị sử dụng mà là giá trị lớn hơn (giá trị thặng dư), thể hiện qua T – H – T\'.',
+        wrongAnalysis: 'H – T – H là công thức lưu thông hàng hóa giản đơn nhằm thỏa mãn nhu cầu tiêu dùng.',
+        example: 'Nhà đầu tư bỏ tiền (T) mua yếu tố sản xuất (H) để thu về tiền lớn hơn (T\').',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 3.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_7',
+        subjectId: 'ktct',
+        chapter: 4,
+        topic: 'Độc quyền',
+        question: 'Theo V.I. Lênin, độc quyền sinh ra từ cơ sở nào?',
+        options: [
+          'Tự do cạnh tranh dẫn đến tích tụ và tập trung sản xuất ở mức độ cao.',
+          'Sự xóa bỏ hoàn toàn thị trường.',
+          'Sự thiếu vắng tiền tệ.',
+          'Mệnh lệnh hành chính đơn thuần.',
+        ],
+        answerIndex: 0,
+        explanation: 'Tự do cạnh tranh đẻ ra tập trung sản xuất, và sự tập trung sản xuất đến một mức độ nhất định sẽ dẫn tới độc quyền.',
+        wrongAnalysis: 'Độc quyền không thủ tiêu cạnh tranh mà làm cạnh tranh trở nên gay gắt, đa dạng hơn.',
+        example: 'Các tập đoàn công nghệ lớn ngày nay hình thành từ quá trình tích tụ vốn và công nghệ cao.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 4.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_8',
+        subjectId: 'ktct',
+        chapter: 1,
+        topic: 'Đối tượng nghiên cứu',
+        question: 'Đối tượng nghiên cứu chính của Kinh tế chính trị Mác – Lênin là gì?',
+        options: [
+          'Kỹ thuật chế tạo máy móc.',
+          'Các quan hệ xã hội của sản xuất và trao đổi đặt trong sự liên hệ biện chứng với lực lượng sản xuất và kiến trúc thượng tầng.',
+          'Cách nấu ăn và chi tiêu gia đình.',
+          'Các định luật vật lý học.',
+        ],
+        answerIndex: 1,
+        explanation: 'Kinh tế chính trị Mác – Lênin nghiên cứu các quan hệ sản xuất và trao đổi trong quá trình sản xuất, phân phối, trao đổi, tiêu dùng xã hội.',
+        wrongAnalysis: 'A thuộc khoa học kỹ thuật; C là kinh tế hộ gia đình cá biệt; D thuộc khoa học tự nhiên.',
+        example: 'Qua đó tìm ra các quy luật kinh tế khách quan chi phối sự vận động xã hội.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 1.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_9',
+        subjectId: 'ktct',
+        chapter: 5,
+        topic: 'KTTT định hướng XHCN',
+        question: 'Trong nền kinh tế thị trường định hướng xã hội chủ nghĩa ở Việt Nam, thành phần kinh tế nào giữ vai trò chủ đạo?',
+        options: [
+          'Kinh tế tư nhân.',
+          'Kinh tế nhà nước.',
+          'Kinh tế có vốn đầu tư nước ngoài.',
+          'Kinh tế hộ gia đình.',
+        ],
+        answerIndex: 1,
+        explanation: 'Kinh tế nhà nước giữ vai trò chủ đạo, là công cụ quan trọng để Nhà nước định hướng và điều tiết vĩ mô nền kinh tế.',
+        wrongAnalysis: 'Kinh tế tư nhân là một động lực quan trọng, còn kinh tế nhà nước giữ vai trò chủ đạo.',
+        example: 'Nhiều thành phần kinh tế cùng tồn tại, hợp tác và cạnh tranh bình đẳng theo pháp luật.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 5.',
+        difficulty: 'Nhận biết',
+        status: 'Đã xác minh',
+      },
+      {
+        id: 'ktct_10',
+        subjectId: 'ktct',
+        chapter: 6,
+        topic: 'Hội nhập kinh tế quốc tế',
+        question: 'Một trong những lợi ích nổi bật của hội nhập kinh tế quốc tế đối với Việt Nam là gì?',
+        options: [
+          'Tự cô lập để tránh mọi cạnh tranh.',
+          'Mở rộng thị trường, thu hút vốn đầu tư và tiếp thu công nghệ hiện đại.',
+          'Không cần tuân thủ bất kỳ luật lệ quốc tế nào.',
+          'Giảm năng suất lao động trong nước.',
+        ],
+        answerIndex: 1,
+        explanation: 'Hội nhập kinh tế quốc tế giúp mở rộng thị trường xuất khẩu, thu hút FDI, tiếp nhận khoa học - công nghệ và nâng cao năng lực cạnh tranh quốc gia.',
+        wrongAnalysis: 'A, C, D đi ngược lại tinh thần và quy luật của hội nhập kinh tế quốc tế.',
+        example: 'Việt Nam đã tham gia nhiều FTA thế hệ mới như CPTPP, EVFTA.',
+        citation: 'Giáo trình Kinh tế chính trị Mác – Lênin, Chương 6.',
+        difficulty: 'Thông hiểu',
+        status: 'Đã xác minh',
+      },
+    ];
+
+    // -------------------- ACHIEVEMENTS / BADGES --------------------
+    const BADGES = [
+      { id: 'starter', icon: '🌱', title: 'Người mới bắt đầu', desc: 'Hoàn thành tạo nhân vật đầu tiên.', check: s => s.onboarded },
+      { id: 'correct_10', icon: '⭐', title: '10 câu chính xác', desc: 'Trả lời đúng tổng cộng 10 câu.', check: s => s.stats.correctCount >= 10 },
+      { id: 'correct_100', icon: '💯', title: '100 câu chính xác', desc: 'Trả lời đúng tổng cộng 100 câu.', check: s => s.stats.correctCount >= 100 },
+      { id: 'triet_warrior', icon: '🧠', title: 'Chiến binh Triết học', desc: 'Trả lời đúng ít nhất 5 câu Triết học.', check: s => (s.stats.subjectCorrect.triet || 0) >= 5 },
+      { id: 'pldc_master', icon: '⚖️', title: 'Bậc thầy Pháp luật', desc: 'Trả lời đúng ít nhất 5 câu Pháp luật.', check: s => (s.stats.subjectCorrect.pldc || 0) >= 5 },
+      { id: 'ktct_future', icon: '📊', title: 'Nhà kinh tế tương lai', desc: 'Trả lời đúng ít nhất 5 câu KTCT.', check: s => (s.stats.subjectCorrect.ktct || 0) >= 5 },
+      { id: 'streak_7', icon: '🔥', title: '7 ngày học liên tục', desc: 'Duy trì chuỗi học 7 ngày liên tiếp.', check: s => s.streak >= 7 },
+      { id: 'perfect_score', icon: '🏆', title: 'Điểm tuyệt đối', desc: 'Đạt 10/10 trong một lượt luyện tập/thi thử.', check: s => s.stats.perfectRuns >= 1 },
+    ];
+
+    // -------------------- DAILY MISSIONS --------------------
+    const DAILY_MISSIONS = [
+      { id: 'm_answer_5', icon: '⚡', title: 'Khởi động nhanh', desc: 'Trả lời đúng 5 câu hỏi bất kỳ', target: 5, xp: 30, coins: 25, type: 'correctToday' },
+      { id: 'm_quiz_1', icon: '🎯', title: 'Hoàn thành 1 lượt chơi', desc: 'Chơi xong Luyện tập, Thời gian hoặc Thi thử', target: 1, xp: 40, coins: 35, type: 'runsToday' },
+      { id: 'm_flash_3', icon: '🃏', title: 'Ôn Flashcard', desc: 'Lật xem 3 thẻ Flashcard ở bất kỳ chương nào', target: 3, xp: 20, coins: 20, type: 'flashToday' },
+    ];
+
+    // -------------------- DEFAULT STATE --------------------
+    function getDefaultState() {
+      return {
+        onboarded: false,
+        userName: 'Sinh viên StudyPet',
+        petName: 'Mèo Bông',
+        activePetId: 'cat_white',
+        unlockedPets: ['cat_white', 'corgi', 'rabbit_white', 'duck_yellow'],
+        xp: 40,
+        coins: 150,
+        streak: 1,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        lastSubjectId: 'pldc',
+        lastChapterIndex: 4,
+        authUser: null,
+        stats: {
+          totalAnswered: 0,
+          correctCount: 0,
+          perfectRuns: 0,
+          examsCompleted: 0,
+          subjectAnswered: { pldc: 0, triet: 0, ktct: 0 },
+          subjectCorrect: { pldc: 0, triet: 0, ktct: 0 },
+        },
+        daily: {
+          date: new Date().toISOString().slice(0, 10),
+          correctToday: 0,
+          runsToday: 0,
+          flashToday: 0,
+          claimed: [],
+        },
+        missedQuestionIds: [],
+        examHistory: [],
+        customQuestions: [],
+        editedQuestions: {},
+        approvedEmails: ['student@studypet.edu.vn'],
+        pendingEmails: [],
+        rejectedEmails: [],
+      };
+    }
+
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function isAdmin() {
+      return !!state.authUser && normalizeEmail(state.authUser.email) === normalizeEmail(ADMIN_EMAIL);
+    }
+
+    function isEmailApproved(email) {
+      const e = normalizeEmail(email);
+      if (e === normalizeEmail(ADMIN_EMAIL)) return true;
+      return (state.approvedEmails || []).some(item => normalizeEmail(item.email || item) === e);
+    }
+
+    function isEmailRejected(email) {
+      const e = normalizeEmail(email);
+      return (state.rejectedEmails || []).some(item => normalizeEmail(item.email || item) === e);
+    }
+
+    function isEmailPending(email) {
+      const e = normalizeEmail(email);
+      return (state.pendingEmails || []).some(item => normalizeEmail(item.email) === e);
+    }
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let adminTab = 'gmails';
+    let currentMood = 'happy';
+    let selectedSubjectId = 'pldc';
+    let selectedChapterIdx = null;
+    let activeQuiz = null; // Stores running quiz/time/marathon/exam session
+    let quizTimerInterval = null;
+    let arenaRoom = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        const merged = { ...def, ...parsed };
+        merged.stats = { ...def.stats, ...(parsed.stats || {}) };
+        merged.daily = { ...def.daily, ...(parsed.daily || {}) };
+        merged.approvedEmails = Array.isArray(parsed.approvedEmails) ? parsed.approvedEmails : def.approvedEmails;
+        merged.pendingEmails = Array.isArray(parsed.pendingEmails) ? parsed.pendingEmails : [];
+        merged.rejectedEmails = Array.isArray(parsed.rejectedEmails) ? parsed.rejectedEmails : [];
+        const today = new Date().toISOString().slice(0, 10);
+        if (merged.daily.date !== today) {
+          merged.daily = { date: today, correctToday: 0, runsToday: 0, flashToday: 0, claimed: [] };
+        }
+        return merged;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateHeader();
+    }
+
+    function getAllQuestions() {
+      const base = DEFAULT_QUESTIONS.map(q => state.editedQuestions[q.id] ? { ...q, ...state.editedQuestions[q.id] } : q);
+      return [...base, ...(state.customQuestions || [])];
+    }
+
+    // -------------------- CONFETTI & TOAST EFFECTS --------------------
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#7DD3FC', '#C4B5FD', '#FDE68A', '#F9A8D4', '#86EFAC', '#FB7185'];
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 80,
+        r: 4 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -3 + Math.random() * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vr: -8 + Math.random() * 16,
+      }));
+      let frames = 0;
+      function draw() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.1;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        if (frames < 95) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function showToast(msg, emoji = '✨') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-anim bg-slate-800/95 text-white px-4 py-2.5 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border border-white/10';
+      el.innerHTML = `<span>${emoji}</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function addXPAndCoins(xp, coins) {
+      const oldLv = getLevelInfo(state.xp).level;
+      state.xp += xp;
+      state.coins += coins;
+      const newLv = getLevelInfo(state.xp).level;
+      if (newLv > oldLv) {
+        fireConfetti();
+        showToast(`Lên cấp! Level ${newLv}: ${getLevelInfo(state.xp).title}`, '🎉');
+      }
+      saveState();
+    }
+
+    // -------------------- NAVIGATION --------------------
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Trang chủ', icon: '🏠' },
+      { id: 'subjects', label: 'Môn học', icon: '📚' },
+      { id: 'practice', label: 'Luyện tập', icon: '🎮' },
+      { id: 'arena', label: 'Đấu trường', icon: '⚔️' },
+      { id: 'missions', label: 'Nhiệm vụ', icon: '🎯' },
+      { id: 'collection', label: 'Bộ sưu tập', icon: '🐾' },
+      { id: 'profile', label: 'Hồ sơ', icon: '👤' },
+    ];
+
+    function renderNav() {
+      const dNav = document.getElementById('desktop-nav');
+      dNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentView === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="btn-cute w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-extrabold text-sm transition ${
+            active
+              ? 'bg-gradient-to-r from-skyPastel via-lavenderPastel to-pinkPastel text-purple-800 shadow-sm border border-purple-200/70'
+              : 'text-slate-600 hover:bg-slate-50 border border-transparent'
+          }">
+            <span class="text-lg">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const mNav = document.getElementById('mobile-nav');
+      const mobileItems = NAV_ITEMS.slice(0, 5);
+      mNav.innerHTML = mobileItems.map(item => {
+        const active = currentView === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-2xl ${active ? 'text-purple-600 bg-lavenderPastel/70' : 'text-slate-500'}">
+            <span class="text-lg">${item.icon}</span>
+            <span class="text-[10px] font-extrabold">${item.label.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('') + `
+        <button onclick="navigate('collection')" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-2xl ${currentView === 'collection' ? 'text-purple-600 bg-lavenderPastel/70' : 'text-slate-500'}">
+          <span class="text-lg">🐾</span>
+          <span class="text-[10px] font-extrabold">Thú</span>
+        </button>
+      `;
+    }
+
+    function updateHeader() {
+      const lv = getLevelInfo(state.xp);
+      document.getElementById('header-pet-avatar').innerHTML = renderPetSVG(state.activePetId, currentMood);
+      document.getElementById('sidebar-brand-pet').innerHTML = renderPetSVG(state.activePetId, 'happy');
+      document.getElementById('header-level-badge').textContent = `Lv${lv.level}`;
+      document.getElementById('header-greeting').textContent = `Chào ${state.userName}!`;
+      document.getElementById('header-pet-name').textContent = state.petName;
+      document.getElementById('header-xp-bar').style.width = `${lv.pct}%`;
+      document.getElementById('header-xp-text').textContent = `${state.xp} XP`;
+      document.getElementById('header-coins').textContent = state.coins;
+      document.getElementById('header-streak').textContent = state.streak;
+      const authLbl = document.getElementById('sidebar-auth-label');
+      if (authLbl) {
+        authLbl.textContent = state.authUser
+          ? (isAdmin() ? '👑 Admin: phattran300707' : state.authUser.email.split('@')[0])
+          : 'Đăng nhập / Đổi tài khoản';
+      }
+      const adminBtn = document.getElementById('sidebar-admin-btn');
+      const pendingBadge = document.getElementById('sidebar-pending-badge');
+      if (adminBtn) {
+        if (isAdmin()) {
+          adminBtn.classList.remove('hidden');
+          const count = (state.pendingEmails || []).length;
+          if (pendingBadge) {
+            pendingBadge.textContent = count;
+            pendingBadge.classList.toggle('hidden', count === 0);
+          }
+        } else {
+          adminBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function navigate(view) {
+      if (view === 'admin' && !isAdmin()) {
+        showToast(`Chỉ Quản trị viên (${ADMIN_EMAIL}) mới có quyền truy cập!`, '🔒');
+        openAuthModal();
+        return;
+      }
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+      currentView = view;
+      if (view !== 'subjects') selectedChapterIdx = null;
+      renderNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderView() {
+      const main = document.getElementById('main-content');
+      if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+      else if (currentView === 'subjects') main.innerHTML = renderSubjectsView();
+      else if (currentView === 'practice') main.innerHTML = renderPracticeView();
+      else if (currentView === 'arena') main.innerHTML = renderArenaView();
+      else if (currentView === 'missions') main.innerHTML = renderMissionsView();
+      else if (currentView === 'collection') main.innerHTML = renderCollectionView();
+      else if (currentView === 'profile') main.innerHTML = renderProfileView();
+      else if (currentView === 'admin') main.innerHTML = renderAdminView();
+    }
+
+    // -------------------- 1. DASHBOARD VIEW --------------------
+    function renderDashboard() {
+      const lv = getLevelInfo(state.xp);
+      const lastSub = SUBJECTS.find(s => s.id === state.lastSubjectId) || SUBJECTS[0];
+      const lastChapTitle = lastSub.chapters[state.lastChapterIndex] || lastSub.chapters[0];
+      const acc = state.stats.totalAnswered ? Math.round((state.stats.correctCount / state.stats.totalAnswered) * 100) : 0;
+
+      const subjectCards = SUBJECTS.map(sub => {
+        const sAns = state.stats.subjectAnswered[sub.id] || 0;
+        const sCor = state.stats.subjectCorrect[sub.id] || 0;
+        const pct = Math.min(100, Math.round((sCor / 10) * 100));
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-cute border ${sub.borderSoft} hover:shadow-cuteLg transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl ${sub.bgSoft} flex items-center justify-center text-2xl">${sub.icon}</div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${sub.bgSoft} ${sub.textAccent}">${sub.badge}</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-800">${sub.name}</h3>
+              <p class="text-xs font-semibold text-slate-500 mt-1 line-clamp-2">${sub.desc}</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+                <span>Tiến độ (${sCor}/${sAns} đúng)</span>
+                <span class="${sub.textAccent}">${pct}%</span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                <div class="h-full rounded-full bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo}" style="width:${Math.max(8, pct)}%"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openSubject('${sub.id}')" class="btn-cute py-2 rounded-2xl ${sub.bgSoft} ${sub.textAccent} font-extrabold text-xs">Vào học</button>
+                <button onclick="startQuickQuiz('${sub.id}')" class="btn-cute py-2 rounded-2xl bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo} text-white font-extrabold text-xs shadow-sm">Luyện ngay</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Welcome Banner -->
+          <section class="relative overflow-hidden bg-gradient-to-r from-skyPastel via-lavenderPastel to-pinkPastel rounded-3xl p-6 md:p-7 shadow-cute border border-white">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-5 relative z-10">
+              <div class="text-center sm:text-left space-y-2 max-w-xl">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-purple-700 text-xs font-black shadow-sm">
+                  <span>✨</span><span>Level ${lv.level} • ${lv.title}</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-800 leading-tight">
+                  Hôm nay <span class="text-purple-600">${state.petName}</span> sẵn sàng cùng bạn chinh phục điểm A!
+                </h1>
+                <p class="text-sm font-semibold text-slate-600">
+                  Học vui, nhớ lâu, thi điểm cao với Flashcard, Sơ đồ tư duy & Đấu trường Quizizz.
+                </p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-2">
+                  <button onclick="startQuickQuiz('all')" class="btn-cute px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-cute">
+                    🚀 Luyện nhanh 10 câu
+                  </button>
+                  <button onclick="navigate('arena')" class="btn-cute px-5 py-2.5 rounded-2xl bg-white text-purple-700 font-black text-sm shadow-sm border border-purple-200">
+                    ⚔️ Vào Đấu trường
+                  </button>
+                </div>
+              </div>
+              <div class="w-32 h-32 md:w-36 md:h-36 shrink-0 bg-white/60 rounded-full p-2 shadow-inner border-4 border-white cursor-pointer" onclick="petTickle()" title="Nhấn vào thú cưng!">
+                ${renderPetSVG(state.activePetId, currentMood)}
+              </div>
+            </div>
+          </section>
+
+          <!-- 1. Tiếp tục học -->
+          <section class="bg-white rounded-3xl p-5 shadow-cute border border-purple-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl ${lastSub.bgSoft} flex items-center justify-center text-3xl shrink-0">${lastSub.icon}</div>
+              <div>
+                <div class="text-xs font-extrabold text-purple-500 uppercase tracking-wide">Tiếp tục học</div>
+                <h2 class="text-base md:text-lg font-black text-slate-800">${lastSub.name}</h2>
+                <p class="text-xs font-semibold text-slate-500">Chương ${state.lastChapterIndex + 1}: ${lastChapTitle}</p>
+              </div>
+            </div>
+            <button onclick="openChapter('${lastSub.id}', ${state.lastChapterIndex})" class="btn-cute shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 to-purple-500 text-white font-extrabold text-sm shadow-sm">
+              Học tiếp →
+            </button>
+          </section>
+
+          <!-- 2. Học ngay: 3 Môn học -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-xl font-black text-slate-800">📚 Học ngay (3 môn đại cương)</h2>
+              <button onclick="navigate('subjects')" class="text-xs font-extrabold text-purple-600 hover:underline">Xem tất cả chương →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${subjectCards}
+            </div>
+          </section>
+
+          <!-- 3 & 4 & 5: Daily Missions + Quick Stats Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Thử thách hôm nay -->
+            <div class="lg:col-span-2 bg-white rounded-3xl p-5 shadow-cute border border-amber-100">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-black text-slate-800">🎯 Thử thách hôm nay</h2>
+                <button onclick="navigate('missions')" class="text-xs font-extrabold text-amber-600 hover:underline">Xem nhiệm vụ →</button>
+              </div>
+              <div class="space-y-3">
+                ${DAILY_MISSIONS.map(m => renderMissionRow(m)).join('')}
+              </div>
+            </div>
+
+            <!-- Thành tích cá nhân mini chart -->
+            <div class="bg-white rounded-3xl p-5 shadow-cute border border-pink-100 flex flex-col justify-between">
+              <div>
+                <h2 class="text-lg font-black text-slate-800 mb-1">📈 Thành tích cá nhân</h2>
+                <p class="text-xs font-semibold text-slate-500 mb-4">Độ chính xác chung: <b class="text-purple-600">${acc}%</b> (${state.stats.correctCount}/${state.stats.totalAnswered} câu)</p>
+                <div class="space-y-3">
+                  ${SUBJECTS.map(sub => {
+                    const a = state.stats.subjectAnswered[sub.id] || 0;
+                    const c = state.stats.subjectCorrect[sub.id] || 0;
+                    const p = a ? Math.round((c / a) * 100) : 0;
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs font-extrabold mb-1">
+                          <span class="text-slate-600">${sub.icon} ${sub.shortName}</span>
+                          <span class="${sub.textAccent}">${p}%</span>
+                        </div>
+                        <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div class="h-full rounded-full bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo}" style="width:${Math.max(5, p)}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              <button onclick="navigate('profile')" class="btn-cute mt-4 w-full py-2.5 rounded-2xl bg-pinkPastel text-pink-700 font-extrabold text-xs">
+                Xem chi tiết hồ sơ & cần ôn tập
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function petTickle() {
+      currentMood = currentMood === 'victory' ? 'cheering' : 'victory';
+      updateHeader();
+      renderView();
+      showToast(`${state.petName} rất thích được cưng nựng!`, '💖');
+      setTimeout(() => { currentMood = 'happy'; updateHeader(); }, 2600);
+    }
+
+    // -------------------- 2. SUBJECTS & CHAPTERS VIEW --------------------
+    function openSubject(id) {
+      selectedSubjectId = id;
+      selectedChapterIdx = null;
+      currentView = 'subjects';
+      renderNav();
+      renderView();
+    }
+
+    function openChapter(subId, chapIdx) {
+      selectedSubjectId = subId;
+      selectedChapterIdx = chapIdx;
+      state.lastSubjectId = subId;
+      state.lastChapterIndex = chapIdx;
+      saveState();
+      currentView = 'subjects';
+      renderNav();
+      renderView();
+    }
+
+    function renderSubjectsView() {
+      const sub = SUBJECTS.find(s => s.id === selectedSubjectId) || SUBJECTS[0];
+
+      // Chapter detail view with Flashcards & Mind Map
+      if (selectedChapterIdx !== null) {
+        const chapTitle = sub.chapters[selectedChapterIdx];
+        const chapQuestions = getAllQuestions().filter(q => q.subjectId === sub.id && q.chapter === selectedChapterIdx + 1);
+        const flashcards = chapQuestions.length > 0 ? chapQuestions : getAllQuestions().filter(q => q.subjectId === sub.id).slice(0, 3);
+        return `
+          <div class="space-y-5">
+            <button onclick="selectedChapterIdx=null;renderView();" class="btn-cute inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white shadow-sm border border-purple-100 text-sm font-extrabold text-slate-600">
+              ← Quay lại ${sub.name}
+            </button>
+
+            <div class="bg-white rounded-3xl p-6 shadow-cute border ${sub.borderSoft}">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black ${sub.bgSoft} ${sub.textAccent}">${sub.icon} ${sub.name}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chương ${selectedChapterIdx + 1}</span>
+              </div>
+              <h1 class="text-2xl font-black text-slate-800">${chapTitle}</h1>
+              <p class="text-sm font-semibold text-slate-500 mt-2">
+                Tóm tắt trọng tâm: Hệ thống hóa khái niệm cốt lõi, ôn tập nhanh bằng Flashcard lật 3D và sơ đồ tư duy trực quan trước khi làm bài kiểm tra cuối chương.
+              </p>
+              <div class="flex flex-wrap gap-2.5 mt-4">
+                <button onclick="startQuickQuiz('${sub.id}', ${selectedChapterIdx + 1})" class="btn-cute px-5 py-2.5 rounded-2xl bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo} text-white font-black text-sm shadow-sm">
+                  🎮 Luyện tập chương này
+                </button>
+              </div>
+            </div>
+
+            <!-- Flashcards -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100">
+              <h2 class="text-lg font-black text-slate-800 mb-1">🃏 Flashcard lật nhanh (Nhấn vào thẻ để lật)</h2>
+              <p class="text-xs font-semibold text-slate-500 mb-4">Mỗi lần lật thẻ cộng tiến độ nhiệm vụ ôn tập hằng ngày!</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${flashcards.slice(0, 3).map((fc, idx) => `
+                  <div class="perspective-1000 h-52 cursor-pointer" onclick="flipCard(this)">
+                    <div class="flip-inner relative w-full h-full">
+                      <div class="flip-face absolute inset-0 rounded-3xl p-5 bg-gradient-to-br from-skyPastel to-lavenderPastel border-2 border-white shadow-sm flex flex-col justify-between">
+                        <span class="text-[11px] font-black text-purple-600 uppercase">Câu hỏi #${idx + 1}</span>
+                        <p class="text-sm font-extrabold text-slate-800 text-center">${fc.question}</p>
+                        <span class="text-[11px] font-bold text-slate-500 text-center">Nhấn để xem đáp án ↻</span>
+                      </div>
+                      <div class="flip-face flip-back absolute inset-0 rounded-3xl p-5 bg-gradient-to-br from-mintPastel to-skyPastel border-2 border-white shadow-sm flex flex-col justify-between overflow-y-auto">
+                        <span class="text-[11px] font-black text-emerald-700 uppercase">Đáp án đúng</span>
+                        <p class="text-xs font-extrabold text-slate-800">${fc.options[fc.answerIndex]}</p>
+                        <p class="text-[11px] font-semibold text-slate-600 leading-snug">${fc.explanation.slice(0, 140)}...</p>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Interactive Mind Map -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-amber-100">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-black text-slate-800">🗺️ Sơ đồ tư duy chương</h2>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-creamPastel text-amber-700">Trực quan</span>
+              </div>
+              <div class="bg-slate-50 rounded-3xl p-6 border border-slate-100 overflow-x-auto">
+                <div class="flex flex-col items-center gap-5 min-w-[560px]">
+                  <div class="px-6 py-3 rounded-2xl bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo} text-white font-black text-sm shadow-cute text-center max-w-md">
+                    Chương ${selectedChapterIdx + 1}: ${chapTitle}
+                  </div>
+                  <div class="grid grid-cols-3 gap-4 w-full">
+                    <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm text-center">
+                      <div class="text-xs font-black text-sky-600 mb-1">1. Khái niệm cốt lõi</div>
+                      <div class="text-xs font-semibold text-slate-600">Nắm chắc định nghĩa, bản chất và vai trò lý luận trong giáo trình.</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-purple-200 shadow-sm text-center">
+                      <div class="text-xs font-black text-purple-600 mb-1">2. Quy luật & Cấu trúc</div>
+                      <div class="text-xs font-semibold text-slate-600">Phân tích các bộ phận cấu thành, đặc trưng phân biệt khái niệm dễ nhầm.</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-pink-200 shadow-sm text-center">
+                      <div class="text-xs font-black text-pink-600 mb-1">3. Vận dụng thực tế</div>
+                      <div class="text-xs font-semibold text-slate-600">Liên hệ tình huống đời sống, đề thi đại học và câu hỏi trắc nghiệm.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            ${SUBJECTS.map(s => `
+              <button onclick="selectedSubjectId='${s.id}';renderView();" class="btn-cute px-4 py-2.5 rounded-2xl font-extrabold text-sm flex items-center gap-2 ${
+                s.id === sub.id
+                  ? `bg-gradient-to-r ${s.colorFrom} ${s.colorTo} text-white shadow-cute`
+                  : 'bg-white text-slate-600 border border-slate-200'
+              }">
+                <span>${s.icon}</span><span>${s.name}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-cute border ${sub.borderSoft}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h1 class="text-2xl font-black text-slate-800">${sub.icon} ${sub.name}</h1>
+                <p class="text-sm font-semibold text-slate-500 mt-1">${sub.chapters.length} chương theo đúng khung chương trình đại học.</p>
+              </div>
+              <button onclick="startQuickQuiz('${sub.id}')" class="btn-cute shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r ${sub.colorFrom} ${sub.colorTo} text-white font-black text-sm shadow-sm">
+                ⚡ Luyện ngẫu nhiên môn này
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${sub.chapters.map((ch, idx) => `
+                <button onclick="openChapter('${sub.id}', ${idx})" class="btn-cute text-left p-4 rounded-2xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-purple-200 hover:shadow-cute flex items-center gap-3.5">
+                  <div class="w-10 h-10 rounded-xl ${sub.bgSoft} ${sub.textAccent} font-black text-sm flex items-center justify-center shrink-0">${idx + 1}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-extrabold text-slate-800 leading-snug">${ch}</div>
+                    <div class="text-[11px] font-bold text-slate-400 mt-0.5">Tóm tắt • Flashcard • Sơ đồ • Trắc nghiệm</div>
+                  </div>
+                  <span class="text-purple-400 font-black">→</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function flipCard(el) {
+      const inner = el.querySelector('.flip-inner');
+      inner.classList.toggle('is-flipped');
+      state.daily.flashToday = (state.daily.flashToday || 0) + 1;
+      saveState();
+    }
+
+    // -------------------- 3. PRACTICE & GAME MODES --------------------
+    function renderPracticeView() {
+      if (activeQuiz) return renderActiveQuiz();
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-black text-slate-800">🎮 Chế độ chơi & Luyện tập</h1>
+            <p class="text-sm font-semibold text-slate-500 mt-1">Chọn phong cách học bạn thích nhất – mọi lượt đều cộng XP & Xu!</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Mode 1: Quick Practice -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-sky-200 flex flex-col justify-between gap-4">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-skyPastel text-2xl flex items-center justify-center mb-3">⚡</div>
+                <h2 class="text-xl font-black text-slate-800">Luyện tập nhanh (10 câu)</h2>
+                <p class="text-sm font-semibold text-slate-500 mt-1">Phản hồi tức thì, thú cưng biểu cảm và giải thích chi tiết từng câu.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="startQuickQuiz('all')" class="btn-cute px-4 py-2 rounded-2xl bg-sky-500 text-white font-extrabold text-xs">Tổng hợp 3 môn</button>
+                <button onclick="startQuickQuiz('pldc')" class="btn-cute px-3 py-2 rounded-2xl bg-skyPastel text-sky-700 font-extrabold text-xs">Pháp luật ĐC</button>
+                <button onclick="startQuickQuiz('triet')" class="btn-cute px-3 py-2 rounded-2xl bg-lavenderPastel text-purple-700 font-extrabold text-xs">Triết học</button>
+                <button onclick="startQuickQuiz('ktct')" class="btn-cute px-3 py-2 rounded-2xl bg-pinkPastel text-pink-700 font-extrabold text-xs">KTCT</button>
+              </div>
+            </div>
+
+            <!-- Mode 2: Time Challenge -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-amber-200 flex flex-col justify-between gap-4">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-creamPastel text-2xl flex items-center justify-center mb-3">⏱️</div>
+                <h2 class="text-xl font-black text-slate-800">Thử thách thời gian</h2>
+                <p class="text-sm font-semibold text-slate-500 mt-1">Trả lời trước khi thanh thời gian hết giờ để rèn phản xạ phòng thi!</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${[10, 15, 20, 30].map(sec => `
+                  <button onclick="startTimeChallenge(${sec})" class="btn-cute px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-white font-black text-xs shadow-sm">
+                    ${sec} giây / câu
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Mode 3: Marathon -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-pink-200 flex flex-col justify-between gap-4">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-pinkPastel text-2xl flex items-center justify-center mb-3">🏃‍♀️</div>
+                <h2 class="text-xl font-black text-slate-800">Chế độ Marathon</h2>
+                <p class="text-sm font-semibold text-slate-500 mt-1">Chinh phục chuỗi câu hỏi liên tục không ngừng nghỉ, giữ combo trả lời đúng!</p>
+              </div>
+              <button onclick="startMarathon()" class="btn-cute w-fit px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-sm shadow-sm">
+                Bắt đầu chạy Marathon →
+              </button>
+            </div>
+
+            <!-- Mode 4: Mock Exam -->
+            <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-200 flex flex-col justify-between gap-4">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-lavenderPastel text-2xl flex items-center justify-center mb-3">📝</div>
+                <h2 class="text-xl font-black text-slate-800">Thi thử đại học (Thang 10)</h2>
+                <p class="text-sm font-semibold text-slate-500 mt-1">Đồng hồ đếm ngược, nộp bài chấm điểm thang 10 và lưu lịch sử thi.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="startMockExam('all', 10, 15)" class="btn-cute px-4 py-2 rounded-2xl bg-purple-500 text-white font-extrabold text-xs">10 câu • 15 phút</button>
+                <button onclick="startMockExam('all', 20, 30)" class="btn-cute px-4 py-2 rounded-2xl bg-lavenderPastel text-purple-700 font-extrabold text-xs">20 câu • 30 phút</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function startQuickQuiz(subjectId = 'all', chapter = null) {
+      let pool = getAllQuestions();
+      if (subjectId !== 'all') pool = pool.filter(q => q.subjectId === subjectId);
+      if (chapter) {
+        const chapPool = pool.filter(q => q.chapter === chapter);
+        if (chapPool.length >= 2) pool = chapPool;
+      }
+      const questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+      activeQuiz = {
+        mode: 'quick',
+        title: 'Luyện tập nhanh',
+        questions,
+        index: 0,
+        answers: {},
+        selectedOption: null,
+        showResult: false,
+        combo: 0,
+        correct: 0,
+      };
+      currentView = 'practice';
+      renderNav();
+      renderView();
+    }
+
+    function startTimeChallenge(seconds) {
+      const questions = shuffle(getAllQuestions()).slice(0, 10);
+      activeQuiz = {
+        mode: 'time',
+        title: `Thử thách ${seconds} giây`,
+        timePerQuestion: seconds,
+        timeLeft: seconds,
+        questions,
+        index: 0,
+        answers: {},
+        selectedOption: null,
+        showResult: false,
+        combo: 0,
+        correct: 0,
+      };
+      currentView = 'practice';
+      renderNav();
+      renderView();
+      startQuestionTimer();
+    }
+
+    function startMarathon() {
+      const questions = shuffle(getAllQuestions());
+      activeQuiz = {
+        mode: 'marathon',
+        title: 'Chế độ Marathon',
+        questions,
+        index: 0,
+        answers: {},
+        selectedOption: null,
+        showResult: false,
+        combo: 0,
+        correct: 0,
+      };
+      currentView = 'practice';
+      renderNav();
+      renderView();
+    }
+
+    function startMockExam(subjectId, count, minutes) {
+      const questions = shuffle(getAllQuestions()).slice(0, Math.min(count, getAllQuestions().length));
+      activeQuiz = {
+        mode: 'exam',
+        title: `Thi thử đại học (${questions.length} câu)`,
+        timeLeft: minutes * 60,
+        questions,
+        index: 0,
+        answers: {},
+        flags: {},
+        selectedOption: null,
+        showResult: false,
+        correct: 0,
+      };
+      currentView = 'practice';
+      renderNav();
+      renderView();
+      startExamTimer();
+    }
+
+    function startQuestionTimer() {
+      if (quizTimerInterval) clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        if (!activeQuiz || activeQuiz.mode !== 'time' || activeQuiz.selectedOption !== null || activeQuiz.showResult) return;
+        activeQuiz.timeLeft -= 1;
+        const bar = document.getElementById('quiz-timer-bar');
+        const txt = document.getElementById('quiz-timer-text');
+        if (bar) bar.style.width = `${Math.max(0, (activeQuiz.timeLeft / activeQuiz.timePerQuestion) * 100)}%`;
+        if (txt) txt.textContent = `${activeQuiz.timeLeft}s`;
+        if (activeQuiz.timeLeft <= 0) {
+          selectQuizOption(-1);
+        }
+      }, 1000);
+    }
+
+    function startExamTimer() {
+      if (quizTimerInterval) clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        if (!activeQuiz || activeQuiz.mode !== 'exam' || activeQuiz.showResult) return;
+        activeQuiz.timeLeft -= 1;
+        const txt = document.getElementById('exam-timer-text');
+        if (txt) {
+          const m = Math.floor(activeQuiz.timeLeft / 60);
+          const s = activeQuiz.timeLeft % 60;
+          txt.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        if (activeQuiz.timeLeft <= 0) finishQuiz();
+      }, 1000);
+    }
+
+    function selectQuizOption(optIdx) {
+      if (!activeQuiz) return;
+      const q = activeQuiz.questions[activeQuiz.index];
+
+      if (activeQuiz.mode === 'exam') {
+        activeQuiz.answers[activeQuiz.index] = optIdx;
+        renderView();
+        return;
+      }
+
+      if (activeQuiz.selectedOption !== null) return;
+      activeQuiz.selectedOption = optIdx;
+      const isCorrect = optIdx === q.answerIndex;
+      activeQuiz.answers[activeQuiz.index] = optIdx;
+
+      // Update global stats
+      state.stats.totalAnswered++;
+      state.stats.subjectAnswered[q.subjectId] = (state.stats.subjectAnswered[q.subjectId] || 0) + 1;
+
+      if (isCorrect) {
+        activeQuiz.correct++;
+        activeQuiz.combo++;
+        state.stats.correctCount++;
+        state.stats.subjectCorrect[q.subjectId] = (state.stats.subjectCorrect[q.subjectId] || 0) + 1;
+        state.daily.correctToday = (state.daily.correctToday || 0) + 1;
+        currentMood = 'victory';
+        addXPAndCoins(10, 5);
+        fireConfetti();
+        showToast('Chính xác! +10 XP, +5 Xu', '🎉');
+      } else {
+        activeQuiz.combo = 0;
+        currentMood = 'sad';
+        if (!state.missedQuestionIds.includes(q.id)) state.missedQuestionIds.push(q.id);
+        saveState();
+      }
+      renderView();
+    }
+
+    function nextQuizQuestion() {
+      if (!activeQuiz) return;
+      if (activeQuiz.index + 1 >= activeQuiz.questions.length) {
+        finishQuiz();
+        return;
+      }
+      activeQuiz.index++;
+      activeQuiz.selectedOption = null;
+      currentMood = 'happy';
+      if (activeQuiz.mode === 'time') {
+        activeQuiz.timeLeft = activeQuiz.timePerQuestion;
+      }
+      renderView();
+    }
+
+    function finishQuiz() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+      if (!activeQuiz) return;
+      let correctCount = 0;
+      activeQuiz.questions.forEach((q, idx) => {
+        if (activeQuiz.answers[idx] === q.answerIndex) correctCount++;
+      });
+      activeQuiz.correct = correctCount;
+      activeQuiz.showResult = true;
+      const score10 = Math.round((correctCount / activeQuiz.questions.length) * 100) / 10;
+
+      state.daily.runsToday = (state.daily.runsToday || 0) + 1;
+      if (score10 === 10) {
+        state.stats.perfectRuns = (state.stats.perfectRuns || 0) + 1;
+        addXPAndCoins(50, 40);
+      } else {
+        addXPAndCoins(20, 15);
+      }
+      if (activeQuiz.mode === 'exam') {
+        state.stats.examsCompleted = (state.stats.examsCompleted || 0) + 1;
+        state.examHistory.unshift({
+          date: new Date().toLocaleString('vi-VN'),
+          title: activeQuiz.title,
+          score10,
+          correct: correctCount,
+          total: activeQuiz.questions.length,
+        });
+      }
+      currentMood = score10 >= 8 ? 'victory' : 'cheering';
+      saveState();
+      fireConfetti();
+      renderView();
+    }
+
+    function renderActiveQuiz() {
+      if (activeQuiz.showResult) {
+        const total = activeQuiz.questions.length;
+        const score10 = Math.round((activeQuiz.correct / total) * 100) / 10;
+        return `
+          <div class="max-w-2xl mx-auto bg-white rounded-3xl p-7 shadow-cuteLg border border-purple-100 text-center space-y-5">
+            <div class="w-28 h-28 mx-auto">${renderPetSVG(state.activePetId, score10 >= 8 ? 'victory' : 'cheering')}</div>
+            <div>
+              <div class="inline-block px-3 py-1 rounded-full bg-creamPastel text-amber-700 font-black text-xs mb-2">HOÀN THÀNH • ${activeQuiz.title}</div>
+              <h1 class="text-3xl font-black text-slate-800">Điểm của bạn: <span class="text-purple-600">${score10}/10</span></h1>
+              <p class="text-sm font-bold text-slate-500 mt-1">Trả lời đúng ${activeQuiz.correct} / ${total} câu hỏi!</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="activeQuiz=null;renderView();" class="btn-cute px-5 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-sm">Quay lại chọn chế độ</button>
+              <button onclick="startQuickQuiz('all')" class="btn-cute px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-cute">Chơi lượt mới 🚀</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = activeQuiz.questions[activeQuiz.index];
+      const sub = SUBJECTS.find(s => s.id === q.subjectId) || SUBJECTS[0];
+      const answered = activeQuiz.mode === 'exam' ? activeQuiz.answers[activeQuiz.index] : activeQuiz.selectedOption;
+      const isRevealed = activeQuiz.mode !== 'exam' && activeQuiz.selectedOption !== null;
+      const pct = Math.round(((activeQuiz.index + 1) / activeQuiz.questions.length) * 100);
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between gap-3 bg-white rounded-2xl p-3.5 shadow-sm border border-purple-100">
+            <button onclick="if(quizTimerInterval)clearInterval(quizTimerInterval);activeQuiz=null;renderView();" class="text-xs font-extrabold text-slate-500 hover:text-rose-500 px-2">✕ Thoát</button>
+            <div class="flex-1">
+              <div class="flex justify-between text-[11px] font-black text-slate-500 mb-1">
+                <span>Câu ${activeQuiz.index + 1}/${activeQuiz.questions.length}</span>
+                <span class="text-purple-600">${activeQuiz.title}</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-purple-500 transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+            ${activeQuiz.mode === 'time' ? `<span id="quiz-timer-text" class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-black text-xs">${activeQuiz.timeLeft}s</span>` : ''}
+            ${activeQuiz.mode === 'exam' ? `<span id="exam-timer-text" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-black text-xs">${Math.floor(activeQuiz.timeLeft/60)}:${String(activeQuiz.timeLeft%60).padStart(2,'0')}</span>` : ''}
+          </div>
+
+          ${activeQuiz.mode === 'time' ? `
+            <div class="h-2 bg-amber-100 rounded-full overflow-hidden">
+              <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-1000" style="width:${(activeQuiz.timeLeft/activeQuiz.timePerQuestion)*100}%"></div>
+            </div>
+          ` : ''}
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${sub.bgSoft} ${sub.textAccent}">${sub.icon} ${sub.shortName}</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${q.difficulty}</span>
+              </div>
+              <div class="w-14 h-14 shrink-0">${renderPetSVG(state.activePetId, isRevealed ? (answered === q.answerIndex ? 'victory' : 'sad') : 'cheering')}</div>
+            </div>
+
+            <h2 class="text-lg md:text-xl font-black text-slate-800 leading-snug">${q.question}</h2>
+
+            <div class="grid grid-cols-1 gap-3">
+              ${q.options.map((opt, idx) => {
+                const label = ['A', 'B', 'C', 'D'][idx];
+                let cls = 'bg-slate-50 hover:bg-purple-50 border-slate-200 text-slate-700';
+                if (activeQuiz.mode === 'exam' && answered === idx) {
+                  cls = 'bg-purple-50 border-purple-400 text-purple-800 ring-2 ring-purple-200';
+                } else if (isRevealed) {
+                  if (idx === q.answerIndex) cls = 'bg-emerald-50 border-emerald-400 text-emerald-800 ring-2 ring-emerald-200';
+                  else if (idx === answered) cls = 'bg-rose-50 border-rose-400 text-rose-800';
+                  else cls = 'bg-slate-50 border-slate-100 text-slate-400 opacity-75';
+                }
+                return `
+                  <button onclick="selectQuizOption(${idx})" class="btn-cute text-left p-4 rounded-2xl border-2 font-bold text-sm flex items-center gap-3 ${cls}">
+                    <span class="w-8 h-8 rounded-xl bg-white shadow-sm font-black flex items-center justify-center shrink-0">${label}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Smart Explanation Panel -->
+            ${isRevealed ? `
+              <div class="rounded-2xl p-5 border-2 ${answered === q.answerIndex ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} space-y-2.5">
+                <div class="font-black text-base ${answered === q.answerIndex ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${answered === q.answerIndex ? '🎉 Chính xác! Tuyệt vời!' : '💪 Cố lên nhé! Xem lại giải thích bên dưới:'}
+                </div>
+                <div class="text-xs font-black text-purple-700 uppercase tracking-wide pt-1">Tại sao đáp án này đúng?</div>
+                <p class="text-sm font-semibold text-slate-700">${q.explanation}</p>
+                ${q.wrongAnalysis ? `<p class="text-xs font-semibold text-slate-600"><b>Phân tích đáp án sai:</b> ${q.wrongAnalysis}</p>` : ''}
+                ${q.citation ? `<div class="text-[11px] font-bold text-slate-500 bg-white/80 rounded-xl px-3 py-2 border border-slate-200">📖 <b>Dẫn chứng:</b> ${q.citation}</div>` : ''}
+                <div class="flex justify-end pt-2">
+                  <button onclick="nextQuizQuestion()" class="btn-cute px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-sm">
+                    ${activeQuiz.index + 1 >= activeQuiz.questions.length ? 'Xem kết quả 🏆' : 'Câu tiếp theo →'}
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${activeQuiz.mode === 'exam' ? `
+              <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                <button onclick="if(activeQuiz.index>0){activeQuiz.index--;renderView();}" class="btn-cute px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Câu trước</button>
+                <button onclick="finishQuiz()" class="btn-cute px-5 py-2 rounded-xl bg-emerald-500 text-white font-black text-xs">Nộp bài thi</button>
+                <button onclick="if(activeQuiz.index+1<activeQuiz.questions.length){activeQuiz.index++;renderView();}" class="btn-cute px-4 py-2 rounded-xl bg-purple-500 text-white font-bold text-xs">Câu sau →</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 4. ARENA (QUIZIZZ-STYLE PIN ROOM) --------------------
+    function renderArenaView() {
+      if (!arenaRoom) {
+        return `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-gradient-to-r from-purple-500 via-pink-400 to-amber-300 rounded-3xl p-7 text-white shadow-cuteLg text-center">
+              <div class="text-4xl mb-2">⚔️</div>
+              <h1 class="text-2xl md:text-3xl font-black">Đấu trường StudyPet</h1>
+              <p class="text-sm font-bold opacity-95 mt-1">Tạo phòng bằng mã PIN hoặc tham gia thi đấu vui vẻ cùng thú cưng!</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100 space-y-4">
+                <h2 class="text-lg font-black text-slate-800">👑 Tạo phòng chơi mới</h2>
+                <p class="text-xs font-semibold text-slate-500">Hệ thống sinh mã PIN ngẫu nhiên và bảng xếp hạng trực tiếp.</p>
+                <button onclick="createArenaRoom()" class="btn-cute w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-sm">
+                  Tạo mã PIN phòng ngay
+                </button>
+              </div>
+              <div class="bg-white rounded-3xl p-6 shadow-cute border border-sky-100 space-y-4">
+                <h2 class="text-lg font-black text-slate-800">🔑 Tham gia bằng mã PIN</h2>
+                <input id="arena-pin-input" type="text" placeholder="Nhập mã 6 số (VD: 882419)" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-extrabold text-sm focus:outline-none focus:ring-2 focus:ring-sky-300" />
+                <button onclick="joinArenaRoom()" class="btn-cute w-full py-3 rounded-2xl bg-sky-500 text-white font-black text-sm shadow-sm">
+                  Tham gia phòng
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-center font-semibold text-slate-400">Lưu ý: Chế độ Đấu trường hiện chạy mô phỏng cục bộ (Demo). Khi triển khai thực tế có thể kết nối Supabase Realtime để đồng bộ nhiều thiết bị.</p>
+          </div>
+        `;
+      }
+
+      const sorted = [...arenaRoom.players].sort((a, b) => b.score - a.score);
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-extrabold text-purple-500 uppercase">Mã PIN phòng</div>
+              <div class="text-3xl font-black tracking-widest text-slate-800">${arenaRoom.pin}</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="arenaRoom=null;renderView();" class="btn-cute px-4 py-2 rounded-2xl bg-slate-100 text-slate-600 font-bold text-xs">Rời phòng</button>
+              <button onclick="startQuickQuiz('all')" class="btn-cute px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-xs shadow-sm">Bắt đầu đấu →</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100">
+            <h2 class="text-lg font-black text-slate-800 mb-4">🏆 Bảng xếp hạng phòng đấu (Demo)</h2>
+            <div class="space-y-2.5">
+              ${sorted.map((p, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-2xl ${p.isMe ? 'bg-lavenderPastel/70 border border-purple-200' : 'bg-slate-50'}">
+                  <div class="flex items-center gap-3">
+                    <span class="w-7 text-center font-black text-slate-500">#${idx + 1}</span>
+                    <div class="w-10 h-10">${renderPetSVG(p.petId, idx === 0 ? 'victory' : 'happy')}</div>
+                    <span class="font-extrabold text-sm text-slate-800">${p.name} ${p.isMe ? '(Bạn)' : ''}</span>
+                  </div>
+                  <span class="font-black text-sm text-purple-600">${p.score} điểm</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createArenaRoom(pin = null) {
+      const code = pin || String(Math.floor(100000 + Math.random() * 900000));
+      arenaRoom = {
+        pin: code,
+        players: [
+          { name: state.userName, petId: state.activePetId, score: 850, isMe: true },
+          { name: 'Minh Anh', petId: 'rabbit_pink', score: 920 },
+          { name: 'Gia Bảo', petId: 'shiba', score: 780 },
+          { name: 'Thảo Vy', petId: 'capybara', score: 710 },
+        ],
+      };
+      showToast(`Đã vào phòng PIN: ${code}`, '⚔️');
+      renderView();
+    }
+
+    function joinArenaRoom() {
+      const val = (document.getElementById('arena-pin-input')?.value || '').trim();
+      createArenaRoom(val || '882419');
+    }
+
+    // -------------------- 5. MISSIONS VIEW --------------------
+    function renderMissionRow(m) {
+      const val = state.daily[m.type] || 0;
+      const done = val >= m.target;
+      const claimed = state.daily.claimed.includes(m.id);
+      const pct = Math.min(100, Math.round((val / m.target) * 100));
+      return `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl shrink-0">${m.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-sm text-slate-800 truncate">${m.title}</div>
+              <div class="text-xs font-semibold text-slate-500">${m.desc} (${Math.min(val, m.target)}/${m.target})</div>
+              <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5 max-w-[180px]">
+                <div class="h-full bg-amber-400 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          ${claimed
+            ? `<span class="text-xs font-black text-emerald-600 px-3 py-1.5 rounded-full bg-emerald-50 shrink-0">Đã nhận ✓</span>`
+            : done
+              ? `<button onclick="claimMission('${m.id}')" class="btn-cute px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-black text-xs shadow-sm shrink-0">Nhận +${m.coins}🪙</button>`
+              : `<span class="text-xs font-bold text-slate-400 shrink-0">+${m.xp} XP</span>`
+          }
+        </div>
+      `;
+    }
+
+    function claimMission(id) {
+      const m = DAILY_MISSIONS.find(x => x.id === id);
+      if (!m || state.daily.claimed.includes(id)) return;
+      state.daily.claimed.push(id);
+      addXPAndCoins(m.xp, m.coins);
+      fireConfetti();
+      showToast(`Nhận thưởng nhiệm vụ: +${m.xp} XP & +${m.coins} Xu!`, '🎁');
+      renderView();
+    }
+
+    function renderMissionsView() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div>
+            <h1 class="text-2xl font-black text-slate-800">🎯 Nhiệm vụ hằng ngày</h1>
+            <p class="text-sm font-semibold text-slate-500 mt-1">Hoàn thành nhiệm vụ để nhận Xu mở khóa toàn bộ 16 thú cưng đáng yêu!</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 shadow-cute border border-amber-100 space-y-3">
+            ${DAILY_MISSIONS.map(m => renderMissionRow(m)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 6. COLLECTION VIEW (16 PETS & BADGES) --------------------
+    function renderCollectionView() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-slate-800">🐾 Bộ sưu tập thú cưng (${state.unlockedPets.length}/16)</h1>
+              <p class="text-sm font-semibold text-slate-500 mt-1">Dùng Xu tích lũy để mở khóa thú cưng mới hoặc đổi bạn đồng hành bất kỳ lúc nào!</p>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 font-black text-amber-600 text-sm">🪙 ${state.coins} Xu</div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            ${PETS.map(pet => {
+              const unlocked = state.unlockedPets.includes(pet.id);
+              const active = state.activePetId === pet.id;
+              return `
+                <div class="bg-white rounded-3xl p-4 shadow-cute border-2 ${active ? 'border-purple-400 ring-2 ring-purple-200' : 'border-slate-100'} flex flex-col items-center text-center gap-2">
+                  <div class="w-24 h-24 relative">
+                    <div class="${unlocked ? '' : 'grayscale opacity-60'} w-full h-full">${renderPetSVG(pet.id, active ? 'victory' : 'happy')}</div>
+                    ${!unlocked ? `<span class="absolute top-0 right-0 text-base">🔒</span>` : ''}
+                  </div>
+                  <div class="font-black text-sm text-slate-800">${pet.name}</div>
+                  <p class="text-[11px] font-semibold text-slate-500 line-clamp-2 min-h-[30px]">${pet.desc}</p>
+                  ${unlocked
+                    ? active
+                      ? `<span class="w-full py-1.5 rounded-2xl bg-lavenderPastel text-purple-700 font-black text-xs">Đang đồng hành ✓</span>`
+                      : `<button onclick="equipPet('${pet.id}')" class="btn-cute w-full py-1.5 rounded-2xl bg-skyPastel text-sky-700 font-extrabold text-xs">Chọn bé này</button>`
+                    : `<button onclick="buyPet('${pet.id}')" class="btn-cute w-full py-1.5 rounded-2xl bg-amber-400 text-white font-black text-xs">Mở khóa ${pet.cost} 🪙</button>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Badges -->
+          <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100">
+            <h2 class="text-xl font-black text-slate-800 mb-4">🏅 Huy hiệu thành tích</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${BADGES.map(b => {
+                const earned = b.check(state);
+                return `
+                  <div class="p-4 rounded-2xl border ${earned ? 'bg-creamPastel/60 border-amber-200' : 'bg-slate-50 border-slate-100 opacity-60'} flex items-center gap-3">
+                    <span class="text-3xl">${b.icon}</span>
+                    <div>
+                      <div class="font-black text-xs text-slate-800">${b.title}</div>
+                      <div class="text-[11px] font-semibold text-slate-500">${b.desc}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function equipPet(id) {
+      state.activePetId = id;
+      saveState();
+      showToast('Đã đổi thú cưng đồng hành!', '🐾');
+      renderView();
+    }
+
+    function buyPet(id) {
+      const pet = PETS.find(p => p.id === id);
+      if (!pet) return;
+      if (state.coins < pet.cost) {
+        showToast(`Bạn cần thêm ${pet.cost - state.coins} Xu để mở khóa ${pet.name}!`, '🪙');
+        return;
+      }
+      state.coins -= pet.cost;
+      state.unlockedPets.push(pet.id);
+      state.activePetId = pet.id;
+      saveState();
+      fireConfetti();
+      showToast(`Chúc mừng! Đã mở khóa ${pet.name}!`, '🎉');
+      renderView();
+    }
+
+    // -------------------- 7. PROFILE VIEW --------------------
+    function renderProfileView() {
+      const lv = getLevelInfo(state.xp);
+      const acc = state.stats.totalAnswered ? Math.round((state.stats.correctCount / state.stats.totalAnswered) * 100) : 0;
+      const missed = getAllQuestions().filter(q => state.missedQuestionIds.includes(q.id));
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 shadow-cute border border-purple-100 flex flex-col sm:flex-row items-center gap-6">
+            <div class="w-28 h-28 shrink-0">${renderPetSVG(state.activePetId, 'cheering')}</div>
+            <div class="flex-1 text-center sm:text-left space-y-2">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h1 class="text-2xl font-black text-slate-800">${state.userName}</h1>
+                <span class="px-3 py-1 rounded-full bg-lavenderPastel text-purple-700 text-xs font-black">Lv${lv.level} • ${lv.title}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-500">Thú cưng: <span class="text-pink-600">${state.petName}</span></p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                <span class="px-3 py-1 rounded-full bg-skyPastel text-sky-700 text-xs font-black">${state.xp} XP</span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-600 text-xs font-black">🪙 ${state.coins} Xu</span>
+                <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-black">🔥 ${state.streak} ngày</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black">✅ ${acc}% chính xác</span>
+              </div>
+            </div>
+            <button onclick="openOnboardingModal()" class="btn-cute px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-purple-50 text-slate-700 font-extrabold text-xs shrink-0">
+              ✏️ Đổi tên & thú cưng
+            </button>
+          </div>
+
+          <!-- Account Status & Switcher -->
+          <div class="bg-white rounded-3xl p-5 shadow-cute border border-sky-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-black text-sky-600 uppercase">Tài khoản đăng nhập hiện tại</div>
+              <div class="text-sm font-extrabold text-slate-800 mt-0.5">
+                ${state.authUser ? `${state.authUser.email} ${isAdmin() ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black">SUPER ADMIN</span>' : '<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">HỌC VIÊN</span>'}` : 'Chưa đăng nhập'}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${isAdmin() ? `<button onclick="navigate('admin')" class="btn-cute px-4 py-2 rounded-2xl bg-purple-500 text-white font-extrabold text-xs">🛡️ Mở trang Quản trị</button>` : ''}
+              <button onclick="logoutAccount()" class="btn-cute px-4 py-2 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 font-extrabold text-xs">🚪 Đăng xuất / Đổi tài khoản</button>
+            </div>
+          </div>
+
+          <!-- Cần ôn tập -->
+          <div class="bg-white rounded-3xl p-5 shadow-cute border border-rose-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black text-slate-800">🔁 Cần ôn tập (${missed.length} câu)</h2>
+              ${missed.length ? `<button onclick="startQuickQuiz('all')" class="text-xs font-extrabold text-rose-500 hover:underline">Luyện lại →</button>` : ''}
+            </div>
+            ${missed.length === 0
+              ? `<p class="text-xs font-semibold text-slate-400">Tuyệt vời! Bạn chưa có câu hỏi nào cần ôn lại.</p>`
+              : `<div class="space-y-2">
+                  ${missed.slice(0, 6).map(q => `
+                    <div class="p-3 rounded-2xl bg-rose-50/60 border border-rose-100">
+                      <div class="text-xs font-extrabold text-slate-800">${q.question}</div>
+                      <div class="text-[11px] font-bold text-emerald-700 mt-1">Đáp án đúng: ${q.options[q.answerIndex]}</div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+
+          <!-- Lịch sử thi thử -->
+          <div class="bg-white rounded-3xl p-5 shadow-cute border border-purple-100 space-y-3">
+            <h2 class="text-lg font-black text-slate-800">📜 Lịch sử thi thử (${(state.examHistory || []).length})</h2>
+            ${(state.examHistory || []).length === 0
+              ? `<p class="text-xs font-semibold text-slate-400">Bạn chưa hoàn thành bài thi thử nào.</p>`
+              : `<div class="space-y-2">
+                  ${state.examHistory.slice(0, 8).map(h => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div>
+                        <div class="text-xs font-extrabold text-slate-800">${h.title}</div>
+                        <div class="text-[11px] font-semibold text-slate-500">${h.date} • ${h.correct}/${h.total} câu đúng</div>
+                      </div>
+                      <span class="px-3 py-1 rounded-full bg-lavenderPastel text-purple-700 font-black text-xs">${h.score10}/10</span>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 8. ADMIN PANEL (SUPER ADMIN ONLY) --------------------
+    function renderAdminView() {
+      if (!isAdmin()) {
+        return `
+          <div class="max-w-lg mx-auto bg-white rounded-3xl p-8 shadow-cute border border-rose-200 text-center space-y-4">
+            <div class="text-4xl">🔒</div>
+            <h1 class="text-xl font-black text-slate-800">Khu vực chỉ dành cho Quản trị viên</h1>
+            <p class="text-sm font-semibold text-slate-500">Vui lòng đăng nhập bằng Gmail Super Admin: <b>${ADMIN_EMAIL}</b></p>
+            <button onclick="openAuthModal()" class="btn-cute px-5 py-2.5 rounded-2xl bg-purple-500 text-white font-black text-sm">Đăng nhập Admin</button>
+          </div>
+        `;
+      }
+
+      const allQ = getAllQuestions();
+      const pending = state.pendingEmails || [];
+      const approved = state.approvedEmails || [];
+      const rejected = state.rejectedEmails || [];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-slate-800">🛡️ Quản trị viên StudyPet</h1>
+              <p class="text-xs font-semibold text-slate-500 mt-1">Đăng nhập với quyền Super Admin: <b class="text-purple-600">${ADMIN_EMAIL}</b></p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="adminTab='gmails';renderView();" class="btn-cute px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 ${adminTab === 'gmails' ? 'bg-purple-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+                <span>📧 Quản lý Gmail</span>
+                ${pending.length ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">${pending.length}</span>` : ''}
+              </button>
+              <button onclick="adminTab='questions';renderView();" class="btn-cute px-4 py-2 rounded-2xl text-xs font-black ${adminTab === 'questions' ? 'bg-purple-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+                📚 Ngân hàng câu hỏi (${allQ.length})
+              </button>
+            </div>
+          </div>
+
+          ${adminTab === 'gmails' ? `
+            <div class="space-y-5">
+              <!-- Add to Whitelist -->
+              <div class="bg-white rounded-3xl p-5 shadow-cute border border-emerald-200 space-y-3">
+                <h2 class="text-base font-black text-slate-800">➕ Thêm nhanh Gmail được phép học (Whitelist)</h2>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  <input id="admin-whitelist-input" type="email" placeholder="Nhập Gmail học viên (VD: hocvien@gmail.com)" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+                  <button onclick="adminAddWhitelist()" class="btn-cute px-5 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-xs shrink-0">Cấp quyền ngay</button>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500">💡 Dữ liệu phê duyệt hiện được lưu cục bộ trên trình duyệt (<code>localStorage</code>) để demo tức thì.</p>
+              </div>
+
+              <!-- Pending Requests -->
+              <div class="bg-white rounded-3xl p-5 shadow-cute border border-amber-200 space-y-3">
+                <h2 class="text-base font-black text-slate-800">⏳ Chờ phê duyệt (${pending.length})</h2>
+                ${pending.length === 0
+                  ? `<p class="text-xs font-semibold text-slate-400">Không có yêu cầu nào đang chờ duyệt.</p>`
+                  : `<div class="space-y-2.5">
+                      ${pending.map(item => `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+                          <div>
+                            <div class="font-extrabold text-sm text-slate-800">${item.email}</div>
+                            <div class="text-[11px] font-semibold text-slate-500">Gửi yêu cầu lúc: ${item.requestedAt || 'Gần đây'}</div>
+                          </div>
+                          <div class="flex gap-2">
+                            <button onclick="adminApproveEmail('${item.email}')" class="btn-cute px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white font-black text-xs">✓ Chấp nhận</button>
+                            <button onclick="adminRejectEmail('${item.email}')" class="btn-cute px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-black text-xs">✕ Từ chối</button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>`
+                }
+              </div>
+
+              <!-- Approved List -->
+              <div class="bg-white rounded-3xl p-5 shadow-cute border border-sky-200 space-y-3">
+                <h2 class="text-base font-black text-slate-800">✅ Danh sách Gmail đã duyệt (${approved.length})</h2>
+                ${approved.length === 0
+                  ? `<p class="text-xs font-semibold text-slate-400">Chưa có học viên nào được duyệt.</p>`
+                  : `<div class="space-y-2">
+                      ${approved.map(item => {
+                        const mail = item.email || item;
+                        return `
+                          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-sky-50/60 border border-sky-100">
+                            <span class="font-bold text-sm text-slate-800 truncate">${mail}</span>
+                            <button onclick="adminRejectEmail('${mail}')" class="btn-cute px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-black text-xs shrink-0">Thu hồi / Khóa</button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+                }
+              </div>
+
+              <!-- Rejected List -->
+              <div class="bg-white rounded-3xl p-5 shadow-cute border border-rose-200 space-y-3">
+                <h2 class="text-base font-black text-slate-800">🚫 Danh sách bị từ chối / khóa (${rejected.length})</h2>
+                ${rejected.length === 0
+                  ? `<p class="text-xs font-semibold text-slate-400">Không có Gmail nào bị từ chối.</p>`
+                  : `<div class="space-y-2">
+                      ${rejected.map(item => {
+                        const mail = item.email || item;
+                        return `
+                          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-rose-50/50 border border-rose-100">
+                            <span class="font-bold text-sm text-slate-600 line-through truncate">${mail}</span>
+                            <button onclick="adminApproveEmail('${mail}')" class="btn-cute px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-black text-xs shrink-0">Duyệt lại</button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+                }
+              </div>
+            </div>
+          ` : `
+            <div class="flex justify-end">
+              <button onclick="exportQuestionsJSON()" class="btn-cute px-4 py-2.5 rounded-2xl bg-sky-500 text-white font-black text-xs shadow-sm">⬇️ Xuất JSON</button>
+            </div>
+            <div class="bg-white rounded-3xl p-5 shadow-cute border border-purple-100 space-y-3">
+              <h2 class="text-base font-black text-slate-800">+ Thêm câu hỏi nhanh</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <select id="adm-sub" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                  <option value="pldc">Pháp luật đại cương</option>
+                  <option value="triet">Triết học Mác – Lênin</option>
+                  <option value="ktct">Kinh tế chính trị Mác – Lênin</option>
+                </select>
+                <select id="adm-status" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                  <option value="Chờ kiểm duyệt">Chờ kiểm duyệt</option>
+                  <option value="Đã xác minh">Đã xác minh</option>
+                  <option value="Bản nháp">Bản nháp</option>
+                </select>
+              </div>
+              <input id="adm-q" type="text" placeholder="Nội dung câu hỏi..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="adm-a" type="text" placeholder="Đáp án A (Mặc định đúng)" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+                <input id="adm-b" type="text" placeholder="Đáp án B" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+                <input id="adm-c" type="text" placeholder="Đáp án C" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+                <input id="adm-d" type="text" placeholder="Đáp án D" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+              </div>
+              <input id="adm-exp" type="text" placeholder="Giải thích ngắn gọn..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+              <button onclick="addAdminQuestion()" class="btn-cute px-5 py-2.5 rounded-2xl bg-purple-500 text-white font-black text-xs">Lưu câu hỏi vào ngân hàng</button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-cute border border-slate-100 overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-100">
+                    <th class="pb-2 pr-3">Môn</th>
+                    <th class="pb-2 pr-3">Câu hỏi</th>
+                    <th class="pb-2">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                  ${allQ.slice(0, 15).map(q => `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-extrabold text-purple-600">${q.subjectId.toUpperCase()}</td>
+                      <td class="py-2.5 pr-3 font-semibold text-slate-700">${q.question}</td>
+                      <td class="py-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold whitespace-nowrap">${q.status || 'Đã xác minh'}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function adminAddWhitelist() {
+      const email = normalizeEmail(document.getElementById('admin-whitelist-input')?.value);
+      if (!email || !email.includes('@')) {
+        showToast('Vui lòng nhập địa chỉ Gmail hợp lệ!', '⚠️');
+        return;
+      }
+      adminApproveEmail(email);
+    }
+
+    function adminApproveEmail(rawEmail) {
+      const email = normalizeEmail(rawEmail);
+      if (!email) return;
+      state.pendingEmails = (state.pendingEmails || []).filter(i => normalizeEmail(i.email) !== email);
+      state.rejectedEmails = (state.rejectedEmails || []).filter(i => normalizeEmail(i.email || i) !== email);
+      if (!isEmailApproved(email)) {
+        state.approvedEmails.unshift(email);
+      }
+      saveState();
+      showToast(`Đã chấp nhận Gmail: ${email}`, '✅');
+      renderView();
+    }
+
+    function adminRejectEmail(rawEmail) {
+      const email = normalizeEmail(rawEmail);
+      if (!email || email === normalizeEmail(ADMIN_EMAIL)) return;
+      state.pendingEmails = (state.pendingEmails || []).filter(i => normalizeEmail(i.email) !== email);
+      state.approvedEmails = (state.approvedEmails || []).filter(i => normalizeEmail(i.email || i) !== email);
+      if (!isEmailRejected(email)) {
+        state.rejectedEmails.unshift(email);
+      }
+      saveState();
+      showToast(`Đã từ chối / khóa Gmail: ${email}`, '🚫');
+      renderView();
+    }
+
+    function exportQuestionsJSON() {
+      const blob = new Blob([JSON.stringify(getAllQuestions(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'studypet_questions.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file studypet_questions.json!', '⬇️');
+    }
+
+    // -------------------- MODALS: ONBOARDING & AUTH --------------------
+    function openOnboardingModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      let tempPet = state.activePetId;
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="modal-pop bg-white rounded-3xl p-6 max-w-md w-full shadow-cuteLg space-y-4">
+            <div class="text-center">
+              <h2 class="text-xl font-black text-slate-800">🐾 Chào mừng đến với StudyPet!</h2>
+              <p class="text-xs font-semibold text-slate-500 mt-1">Chọn thú cưng khởi đầu và đặt tên cho bạn nhé.</p>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              ${PETS.slice(0, 4).map(p => `
+                <button onclick="document.querySelectorAll('.ob-pet').forEach(x=>x.classList.remove('ring-2','ring-purple-500'));this.classList.add('ring-2','ring-purple-500');window._obPet='${p.id}';" class="ob-pet p-1.5 rounded-2xl border border-slate-100 ${p.id === tempPet ? 'ring-2 ring-purple-500' : ''}">
+                  <div class="w-full aspect-square">${renderPetSVG(p.id, 'happy')}</div>
+                  <div class="text-[10px] font-bold text-slate-600 mt-1 truncate">${p.name}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="space-y-2.5">
+              <input id="ob-username" type="text" value="${state.userName}" placeholder="Tên hiển thị của bạn" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold" />
+              <input id="ob-petname" type="text" value="${state.petName}" placeholder="Tên thú cưng của bạn" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold" />
+            </div>
+            <button onclick="saveOnboarding()" class="btn-cute w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-cute">
+              Bắt đầu học ngay! 🚀
+            </button>
+          </div>
+        </div>
+      `;
+      window._obPet = tempPet;
+    }
+
+    function saveOnboarding() {
+      state.userName = (document.getElementById('ob-username').value || 'Sinh viên').trim();
+      state.petName = (document.getElementById('ob-petname').value || 'Mèo Bông').trim();
+      state.activePetId = window._obPet || 'cat_white';
+      state.onboarded = true;
+      saveState();
+      document.getElementById('modal-root').classList.add('hidden');
+      fireConfetti();
+      showToast(`Chào mừng ${state.userName} & ${state.petName}!`, '🎉');
+      renderView();
+    }
+
+    function openAuthModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)this.parentElement.classList.add('hidden')">
+          <div class="modal-pop bg-white rounded-3xl p-6 max-w-md w-full shadow-cuteLg space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black text-slate-800">🔐 Đăng nhập / Đăng ký Gmail</h2>
+              <button onclick="document.getElementById('modal-root').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+            </div>
+            <div class="space-y-2.5">
+              <label class="text-xs font-extrabold text-slate-600 block">Nhập địa chỉ Gmail của bạn:</label>
+              <input id="auth-email-input" type="email" value="${state.authUser ? state.authUser.email : ''}" placeholder="vd: phattran300707@gmail.com" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-purple-300" />
+              <button onclick="submitEmailLogin()" class="btn-cute w-full py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-sm shadow-sm">
+                Đăng nhập / Gửi yêu cầu học
+              </button>
+            </div>
+            ${state.authUser ? `
+              <button onclick="logoutAccount()" class="btn-cute w-full py-2.5 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 font-extrabold text-xs">
+                🚪 Đăng xuất tài khoản hiện tại (${state.authUser.email})
+              </button>
+            ` : ''}
+            <div class="text-[11px] font-semibold text-slate-600 bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1">
+              <div>👑 <b>Super Admin:</b> <code class="text-purple-700">${ADMIN_EMAIL}</code></div>
+              <div>ℹ️ Gmail khác cần được Admin chấp nhận trong mục <b>Quản trị viên → Quản lý Gmail</b> trước khi vào học.</div>
+              <div class="text-amber-700">Lưu ý: Bản này dùng <code>localStorage</code> để test nhanh; khi chạy thực tế hãy kết nối Supabase/Firebase Google OAuth.</div>
+            </div>
+            <div id="auth-status-box"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitEmailLogin() {
+      const email = normalizeEmail(document.getElementById('auth-email-input')?.value);
+      const statusBox = document.getElementById('auth-status-box');
+      if (!email || !email.includes('@')) {
+        showToast('Vui lòng nhập Gmail hợp lệ!', '⚠️');
+        return;
+      }
+
+      if (email === normalizeEmail(ADMIN_EMAIL)) {
+        state.authUser = { email: ADMIN_EMAIL, role: 'admin' };
+        saveState();
+        document.getElementById('modal-root').classList.add('hidden');
+        showToast('Đăng nhập thành công với quyền Super Admin!', '👑');
+        navigate('admin');
+        return;
+      }
+
+      if (isEmailApproved(email)) {
+        state.authUser = { email, role: 'student' };
+        saveState();
+        document.getElementById('modal-root').classList.add('hidden');
+        showToast(`Chào mừng học viên ${email}!`, '🎉');
+        renderView();
+        return;
+      }
+
+      if (isEmailRejected(email)) {
+        if (statusBox) {
+          statusBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">🚫 Gmail <b>${email}</b> đã bị Quản trị viên từ chối hoặc khóa quyền truy cập.</div>`;
+        }
+        return;
+      }
+
+      if (!isEmailPending(email)) {
+        state.pendingEmails.unshift({
+          email,
+          requestedAt: new Date().toLocaleString('vi-VN'),
+        });
+        saveState();
+      }
+      if (statusBox) {
+        statusBox.innerHTML = `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">⏳ Gmail <b>${email}</b> đang chờ Quản trị viên (<b>${ADMIN_EMAIL}</b>) phê duyệt!</div>`;
+      }
+      showToast('Đã gửi yêu cầu chờ Admin phê duyệt!', '⏳');
+    }
+
+    function logoutAccount() {
+      state.authUser = null;
+      saveState();
+      if (currentView === 'admin') currentView = 'dashboard';
+      renderNav();
+      renderView();
+      openAuthModal();
+      showToast('Đã đăng xuất tài khoản!', '👋');
+    }
+
+    function demoGoogleLogin() {
+      openAuthModal();
+    }
+
+    function demoGoogleLogin() {
+      state.authUser = { email: 'student@studypet.edu.vn', provider: 'google-demo' };
+      saveState();
+      document.getElementById('modal-root').classList.add('hidden');
+      showToast('Đã đăng nhập chế độ Demo!', '✅');
+    }
+
+    // -------------------- INIT --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeader();
+      renderNav();
+      renderView();
+      if (!state.onboarded) {
+        setTimeout(() => openOnboardingModal(), 450);
+      }
+    });
+  </script>
+</body>
+</html>
